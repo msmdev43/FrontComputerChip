@@ -5,6 +5,7 @@ import AdminHeader from '../../components/Admin/AdminHeader';
 import { especificacionService } from '../../services/especificacionService';
 import '../../styles/Spinner.css';
 import '../../styles/admin/AdminSpecifications.css';
+import '../../styles/admin/ComputerChipAdmin.css';
 
 const AdminSpecifications = () => {
   const [specs, setSpecs] = useState([]);
@@ -86,7 +87,7 @@ const AdminSpecifications = () => {
 
   if (loading) {
     return (
-      <div className="admin-dashboard">
+      <div className="admin-dashboard cc-admin-ui cc-management-page cc-specifications-page">
         <AdminSidebar />
         <div className="admin-main">
           <AdminHeader title="Especificaciones" />
@@ -108,23 +109,27 @@ const AdminSpecifications = () => {
   }
 
   return (
-    <div className="admin-dashboard">
+    <div className="admin-dashboard cc-admin-ui cc-management-page cc-specifications-page">
       <AdminSidebar />
       <div className="admin-main">
         <AdminHeader title="Especificaciones" />
         <div className="admin-content">
           <div className="admin-page-content">
             <div className="page-header">
-              <h2>📋 Especificaciones</h2>
-              <button 
-                className="btn-primary" 
-                onClick={() => { 
-                  setEditingSpec(null); 
-                  setFormData({ titulo: '', descripcion: '' }); 
-                  setShowModal(true); 
+              <div>
+                <span className="cc-eyebrow">CATÁLOGO TÉCNICO</span>
+                <h2>Especificaciones</h2>
+                <p className="cc-page-description">Administrá los datos técnicos que pueden asociarse a los productos.</p>
+              </div>
+              <button
+                className="btn-primary"
+                onClick={() => {
+                  setEditingSpec(null);
+                  setFormData({ titulo: '', descripcion: '' });
+                  setShowModal(true);
                 }}
               >
-                ➕ Agregar Especificación
+                + Nueva especificación
               </button>
             </div>
 
@@ -164,15 +169,15 @@ const AdminSpecifications = () => {
                         <td className="spec-description">{spec.descripcion}</td>
                         <td>
                           <div className="action-buttons">
-                            <button 
-                              className="btn-action btn-action-edit" 
+                            <button
+                              className="btn-action btn-action-edit"
                               onClick={() => handleEdit(spec)}
                               title="Editar"
                             >
                               ✏️
                             </button>
-                            <button 
-                              className="btn-action btn-action-delete" 
+                            <button
+                              className="btn-action btn-action-delete"
                               onClick={() => handleDelete(spec.id)}
                               title="Eliminar"
                             >
@@ -199,29 +204,35 @@ const AdminSpecifications = () => {
       {/* MODAL */}
       {showModal && (
         <div className="modal-overlay" onClick={handleCloseModal}>
-          <div className="modal-content" onClick={e => e.stopPropagation()}>
-            <h3>{editingSpec ? '✏️ Editar Especificación' : '➕ Nueva Especificación'}</h3>
+          <div className="modal-content cc-admin-modal" onClick={e => e.stopPropagation()}>
+            <div className="modal-header">
+              <div>
+                <span className="cc-eyebrow">ESPECIFICACIÓN</span>
+                <h3>{editingSpec ? 'Editar especificación' : 'Nueva especificación'}</h3>
+              </div>
+              <button type="button" className="modal-close-btn" onClick={handleCloseModal} disabled={submitting} aria-label="Cerrar">×</button>
+            </div>
             <form onSubmit={handleSubmit}>
               <div className="form-group">
                 <label>Título *</label>
-                <input 
-                  type="text" 
-                  value={formData.titulo} 
-                  onChange={e => setFormData({ ...formData, titulo: e.target.value })} 
-                  placeholder="Ej: Procesador" 
-                  required 
-                  disabled={submitting} 
+                <input
+                  type="text"
+                  value={formData.titulo}
+                  onChange={e => setFormData({ ...formData, titulo: e.target.value })}
+                  placeholder="Ej: Procesador"
+                  required
+                  disabled={submitting}
                 />
               </div>
               <div className="form-group">
                 <label>Descripción *</label>
-                <textarea 
-                  value={formData.descripcion} 
-                  onChange={e => setFormData({ ...formData, descripcion: e.target.value })} 
-                  placeholder="Ej: Intel Core i7-12700K" 
-                  rows="4" 
-                  required 
-                  disabled={submitting} 
+                <textarea
+                  value={formData.descripcion}
+                  onChange={e => setFormData({ ...formData, descripcion: e.target.value })}
+                  placeholder="Ej: Intel Core i7-12700K"
+                  rows="4"
+                  required
+                  disabled={submitting}
                 />
               </div>
               <div className="modal-actions">

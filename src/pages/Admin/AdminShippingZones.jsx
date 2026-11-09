@@ -6,6 +6,7 @@ import { zonaEnvioService } from '../../services/zonaEnvioService';
 import { formatPrice } from '../../config/currency';
 import '../../styles/Spinner.css';
 import '../../styles/admin/AdminShippingZones.css';
+import '../../styles/admin/ComputerChipAdmin.css';
 
 const AdminShippingZones = () => {
   const [zones, setZones] = useState([]);
@@ -47,13 +48,13 @@ const AdminShippingZones = () => {
     try {
       setSubmitting(true);
       const data = { ...formData };
-      
+
       if (editingZone) {
         await zonaEnvioService.update(editingZone.id, data);
       } else {
         await zonaEnvioService.create(data);
       }
-      
+
       setShowModal(false);
       setEditingZone(null);
       setFormData({ pais: '', provincia: '', ciudad: '', codigoPostal: '', costo: '' });
@@ -95,7 +96,7 @@ const AdminShippingZones = () => {
 
   if (loading) {
     return (
-      <div className="admin-dashboard">
+      <div className="admin-dashboard cc-admin-ui cc-management-page cc-shipping-page">
         <AdminSidebar />
         <div className="admin-main">
           <AdminHeader title="Zonas de Envío" />
@@ -117,16 +118,20 @@ const AdminShippingZones = () => {
   }
 
   return (
-    <div className="admin-dashboard">
+    <div className="admin-dashboard cc-admin-ui cc-management-page cc-shipping-page">
       <AdminSidebar />
       <div className="admin-main">
         <AdminHeader title="Zonas de Envío" />
         <div className="admin-content">
           <div className="admin-page-content">
             <div className="page-header">
-              <h2>🚚 Zonas de Envío</h2>
+              <div>
+                <span className="cc-eyebrow">LOGÍSTICA</span>
+                <h2>Zonas de envío</h2>
+                <p className="cc-page-description">Definí la cobertura geográfica y el costo para cada destino.</p>
+              </div>
               <button className="btn-primary" onClick={() => { setEditingZone(null); setFormData({ pais: '', provincia: '', ciudad: '', codigoPostal: '', costo: '' }); setShowModal(true); }}>
-                ➕ Agregar Zona
+                + Nueva zona
               </button>
             </div>
 
@@ -169,7 +174,7 @@ const AdminShippingZones = () => {
                         <td>{zone.provincia || '-'}</td>
                         <td>{zone.ciudad || '-'}</td>
                         <td>{zone.codigoPostal || '-'}</td>
-                        <td className="product-price">{zone.costo}</td>
+                        <td className="product-price">{Number.isFinite(Number(zone.costo)) ? formatPrice(zone.costo) : (zone.costo || '-')}</td>
                         <td>
                           <div className="action-buttons">
                             <button className="btn-action btn-action-edit" onClick={() => handleEdit(zone)} title="Editar">✏️</button>
@@ -195,66 +200,72 @@ const AdminShippingZones = () => {
       {/* MODAL */}
       {showModal && (
         <div className="modal-overlay" onClick={handleCloseModal}>
-          <div className="modal-content" onClick={e => e.stopPropagation()}>
-            <h3>{editingZone ? '✏️ Editar Zona' : '➕ Nueva Zona'}</h3>
+          <div className="modal-content cc-admin-modal" onClick={e => e.stopPropagation()}>
+            <div className="modal-header">
+              <div>
+                <span className="cc-eyebrow">ZONA DE ENVÍO</span>
+                <h3>{editingZone ? 'Editar zona' : 'Nueva zona'}</h3>
+              </div>
+              <button type="button" className="modal-close-btn" onClick={handleCloseModal} disabled={submitting} aria-label="Cerrar">×</button>
+            </div>
             <form onSubmit={handleSubmit}>
               <div className="form-row">
                 <div className="form-group">
                   <label>País *</label>
-                  <input 
-                    type="text" 
-                    value={formData.pais} 
-                    onChange={e => setFormData({ ...formData, pais: e.target.value })} 
-                    placeholder="Ej: Argentina" 
-                    required 
-                    disabled={submitting} 
+                  <input
+                    type="text"
+                    value={formData.pais}
+                    onChange={e => setFormData({ ...formData, pais: e.target.value })}
+                    placeholder="Ej: Argentina"
+                    required
+                    disabled={submitting}
                   />
                 </div>
                 <div className="form-group">
                   <label>Provincia</label>
-                  <input 
-                    type="text" 
-                    value={formData.provincia} 
-                    onChange={e => setFormData({ ...formData, provincia: e.target.value })} 
-                    placeholder="Ej: Buenos Aires" 
-                    disabled={submitting} 
+                  <input
+                    type="text"
+                    value={formData.provincia}
+                    onChange={e => setFormData({ ...formData, provincia: e.target.value })}
+                    placeholder="Ej: Buenos Aires"
+                    disabled={submitting}
                   />
                 </div>
               </div>
               <div className="form-row">
                 <div className="form-group">
                   <label>Ciudad</label>
-                  <input 
-                    type="text" 
-                    value={formData.ciudad} 
-                    onChange={e => setFormData({ ...formData, ciudad: e.target.value })} 
-                    placeholder="Ej: CABA" 
-                    disabled={submitting} 
+                  <input
+                    type="text"
+                    value={formData.ciudad}
+                    onChange={e => setFormData({ ...formData, ciudad: e.target.value })}
+                    placeholder="Ej: CABA"
+                    disabled={submitting}
                   />
                 </div>
                 <div className="form-group">
                   <label>Código Postal</label>
-                  <input 
-                    type="text" 
-                    value={formData.codigoPostal} 
-                    onChange={e => setFormData({ ...formData, codigoPostal: e.target.value })} 
-                    placeholder="Ej: C1000" 
-                    disabled={submitting} 
+                  <input
+                    type="text"
+                    value={formData.codigoPostal}
+                    onChange={e => setFormData({ ...formData, codigoPostal: e.target.value })}
+                    placeholder="Ej: C1000"
+                    disabled={submitting}
                   />
                 </div>
               </div>
               <div className="form-group">
                 <label>Costo *</label>
-                <input 
-                  type="text" 
-                  value={formData.costo} 
-                  onChange={e => setFormData({ ...formData, costo: e.target.value })} 
-                  placeholder="Ej: 5000 o $5.000" 
-                  required 
-                  disabled={submitting} 
+                <input
+                  type="text"
+                  value={formData.costo}
+                  onChange={e => setFormData({ ...formData, costo: e.target.value })}
+                  placeholder="Ej: 5000 o $5.000"
+                  required
+                  disabled={submitting}
                 />
-                <small style={{ color: '#94a3b8', display: 'block', marginTop: '4px' }}>
-                  Ejemplo: 5000 o $5.000 (Pesos Argentinos)
+                <small className="form-hint cc-align-left">
+                  Ingresá el importe en pesos argentinos, por ejemplo 5000.
                 </small>
               </div>
               <div className="modal-actions">

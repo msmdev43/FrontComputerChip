@@ -16,6 +16,11 @@ export const productoService = {
         return data;
     },
 
+    getAllAdmin: async () => {
+        const { data } = await clienteAxios.get(ENDPOINTS.productos.admin);
+        return data;
+    },
+
     getById: async (id) => {
         const { data } = await clienteAxios.get(ENDPOINTS.productos.porId(id));
         return data;

@@ -5,6 +5,7 @@ import { atributoService } from '../../services/attributesService';
 import { productoService } from '../../services/productoService';
 import '../../styles/Spinner.css';
 import '../../styles/admin/AdminAttributes.css';
+import '../../styles/admin/ComputerChipAdmin.css';
 
 const AdminAttributes = () => {
   // ============================================
@@ -209,7 +210,7 @@ const AdminAttributes = () => {
   // ============================================
   if (loading) {
     return (
-      <div className="admin-dashboard">
+      <div className="admin-dashboard cc-admin-ui cc-management-page cc-attributes-page">
         <AdminSidebar />
         <div className="admin-main">
           <AdminHeader title="Atributos" />
@@ -236,29 +237,35 @@ const AdminAttributes = () => {
   // RENDER: MAIN
   // ============================================
   return (
-    <div className="admin-dashboard">
+    <div className="admin-dashboard cc-admin-ui cc-management-page cc-attributes-page">
       <AdminSidebar />
       <div className="admin-main">
         <AdminHeader title="Atributos" />
         <div className="admin-content">
           <div className="admin-page-content">
-            {/* HEADER */}
             <div className="page-header">
-              <h2>🔧 Atributos de Productos</h2>
+              <div>
+                <span className="cc-eyebrow">VARIANTES Y COMPATIBILIDAD</span>
+                <h2>Atributos de productos</h2>
+                <p className="cc-page-description">Asigná valores como socket, memoria o capacidad a cada producto.</p>
+              </div>
               <button className="btn-primary" onClick={openCreateModal}>
-                ➕ Agregar Atributo a Producto
+                + Asignar atributo
               </button>
             </div>
 
-            {/* BUSCADOR */}
-            <div className="atributos-search">
-              <input
-                type="text"
-                placeholder="🔍 Buscar por atributo, producto o valor..."
-                value={busqueda}
-                onChange={(e) => setBusqueda(e.target.value)}
-                className="filtro-input"
-              />
+            <div className="cc-toolbar atributos-search">
+              <div className="cc-search-field">
+                <span aria-hidden="true">⌕</span>
+                <input
+                  type="text"
+                  aria-label="Buscar atributos asignados"
+                  placeholder="Buscar por atributo, producto o valor…"
+                  value={busqueda}
+                  onChange={(e) => setBusqueda(e.target.value)}
+                  className="filtro-input"
+                />
+              </div>
             </div>
 
             {error && (
@@ -353,7 +360,7 @@ const AdminAttributes = () => {
       {showModal && (
         <div className="modal-overlay" onClick={closeModal}>
           <div
-            className="modal-content modal-attribute"
+            className="modal-content modal-attribute cc-admin-modal"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="modal-header">

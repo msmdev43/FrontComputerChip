@@ -5,6 +5,7 @@ import AdminHeader from '../../components/Admin/AdminHeader';
 import { usuarioService } from '../../services/usuarioService';
 import '../../styles/Spinner.css';
 import '../../styles/admin/AdminUsers.css';
+import '../../styles/admin/ComputerChipAdmin.css';
 
 const AdminUsers = () => {
   const [users, setUsers] = useState([]);
@@ -19,9 +20,9 @@ const AdminUsers = () => {
     try {
       setLoading(true);
       setError(null);
-      
+
       const data = await usuarioService.getAll();
-      
+
       // Si la respuesta es un objeto único, lo convertimos en array
       if (Array.isArray(data)) {
         setUsers(data);
@@ -49,7 +50,7 @@ const AdminUsers = () => {
     const nombre = user.nombreCompleto || user.nombre || user.usuario || '';
     const email = user.email || '';
     const search = searchTerm.toLowerCase();
-    
+
     return nombre.toLowerCase().includes(search) ||
            email.toLowerCase().includes(search);
   });
@@ -59,7 +60,7 @@ const AdminUsers = () => {
     if (!dateString) return 'N/A';
     try {
       const date = new Date(dateString);
-      return date.toLocaleDateString('es-CL', {
+      return date.toLocaleDateString('es-AR', {
         day: '2-digit',
         month: '2-digit',
         year: 'numeric',
@@ -97,7 +98,7 @@ const AdminUsers = () => {
   // ============================================
   if (loading) {
     return (
-      <div className="admin-dashboard">
+      <div className="admin-dashboard cc-admin-ui cc-management-page cc-users-page">
         <AdminSidebar />
         <div className="admin-main">
           <AdminHeader title="Gestión de Usuarios" />
@@ -123,7 +124,7 @@ const AdminUsers = () => {
   // ============================================
   if (error) {
     return (
-      <div className="admin-dashboard">
+      <div className="admin-dashboard cc-admin-ui cc-management-page cc-users-page">
         <AdminSidebar />
         <div className="admin-main">
           <AdminHeader title="Gestión de Usuarios" />
@@ -144,18 +145,28 @@ const AdminUsers = () => {
   // RENDER: MAIN
   // ============================================
   return (
-    <div className="admin-dashboard">
+    <div className="admin-dashboard cc-admin-ui cc-management-page cc-users-page">
       <AdminSidebar />
       <div className="admin-main">
         <AdminHeader title="Gestión de Usuarios" />
         <div className="admin-content">
           <div className="admin-page-content">
             <div className="page-header">
-              <h2>👥 Usuarios</h2>
-              <div className="search-bar" style={{ maxWidth: '300px' }}>
+              <div>
+                <span className="cc-eyebrow">CLIENTES Y CUENTAS</span>
+                <h2>Usuarios registrados</h2>
+                <p className="cc-page-description">Consultá la información y el estado de verificación de cada cuenta.</p>
+              </div>
+              <div className="cc-page-count"><strong>{users.length}</strong><span>usuarios</span></div>
+            </div>
+
+            <div className="cc-toolbar">
+              <div className="cc-search-field">
+                <span aria-hidden="true">⌕</span>
                 <input
                   type="text"
-                  placeholder="🔍 Buscar usuarios..."
+                  aria-label="Buscar usuarios"
+                  placeholder="Buscar por nombre o email…"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   className="search-input"
@@ -194,7 +205,7 @@ const AdminUsers = () => {
                       const userName = getUserName(user);
                       const userEmail = getUserEmail(user);
                       const verified = isVerified(user);
-                      
+
                       return (
                         <tr key={userId}>
                           <td>#{userId}</td>
@@ -208,18 +219,12 @@ const AdminUsers = () => {
                           </td>
                           <td>
                             <div className="action-buttons">
-                              <button 
-                                className="btn-action btn-action-view" 
+                              <button
+                                className="btn-action btn-action-view"
                                 title="Ver detalles"
                                 onClick={() => handleViewUser(user)}
                               >
                                 👁️
-                              </button>
-                              <button 
-                                className="btn-action btn-action-edit" 
-                                title="Editar usuario"
-                              >
-                                ✏️
                               </button>
                             </div>
                           </td>
@@ -243,12 +248,12 @@ const AdminUsers = () => {
       {/* ===== MODAL DETALLE USUARIO ===== */}
       {showUserDetail && selectedUser && (
         <div className="modal-overlay" onClick={() => setShowUserDetail(false)}>
-          <div className="modal-content modal-user-detail" onClick={e => e.stopPropagation()}>
+          <div className="modal-content modal-user-detail cc-admin-modal" onClick={e => e.stopPropagation()}>
             <div className="modal-header">
               <h3>👤 Detalle del Usuario</h3>
               <button className="modal-close-btn" onClick={() => setShowUserDetail(false)}>✕</button>
             </div>
-            
+
             <div className="user-detail-info">
               <div className="detail-row">
                 <span className="detail-label">ID:</span>

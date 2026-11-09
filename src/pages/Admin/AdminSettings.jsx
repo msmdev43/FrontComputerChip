@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import AdminSidebar from '../../components/Admin/AdminSidebar';
 import AdminHeader from '../../components/Admin/AdminHeader';
-import { CURRENCY } from '../../config/currency'; 
+import { CURRENCY } from '../../config/currency';
 import '../../styles/admin/AdminSettings.css';
+import '../../styles/admin/ComputerChipAdmin.css';
 
 const AdminSettings = () => {
   const [settings, setSettings] = useState({
@@ -53,27 +54,32 @@ const AdminSettings = () => {
   }, []);
 
   return (
-    <div className="admin-dashboard">
+    <div className="admin-dashboard cc-admin-ui cc-management-page cc-settings-page">
       <AdminSidebar />
       <div className="admin-main">
         <AdminHeader title="Configuración" />
         <div className="admin-content">
           <div className="admin-page-content">
-            <div className="settings-container">
-              <h2>⚙️ Preferencias locales</h2><p>Estos valores se guardan solo en este navegador. No cambian impuestos, moneda ni mantenimiento de la tienda.</p>
-              
+            <div className="page-header">
+              <div>
+                <span className="cc-eyebrow">SISTEMA</span>
+                <h2>Configuración</h2>
+                <p className="cc-page-description">Preferencias locales del panel y accesos a las herramientas del sistema.</p>
+              </div>
+            </div>
+
+            <div className="settings-container cc-settings-card">
+              <div className="cc-settings-intro">
+                <h3>Preferencias locales</h3>
+                <p>Estos valores se guardan solo en este navegador. No modifican la configuración real de la tienda.</p>
+              </div>
+
               {message && (
-                <div style={{
-                  padding: '12px',
-                  background: '#d1fae5',
-                  color: '#065f46',
-                  borderRadius: '8px',
-                  marginBottom: '20px'
-                }}>
+                <div className="cc-feedback" role="status">
                   {message}
                 </div>
               )}
-              
+
               <form onSubmit={handleSubmit} className="settings-form">
                 <div className="form-group">
                   <label>Nombre del Sitio</label>
@@ -145,11 +151,11 @@ const AdminSettings = () => {
                 </button>
               </form>
 
-              <div className="settings-actions" style={{ marginTop: '32px' }}>
+              <div className="settings-actions">
                 <h3>Acciones del Sistema</h3>
-                <div className="action-buttons" style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
+                <div className="action-buttons">
                   <button className="btn-danger" onClick={() => {
-                    if (confirm('¿Eliminar las preferencias locales de este navegador?')) {
+                    if (window.confirm('¿Eliminar las preferencias locales de este navegador?')) {
                       localStorage.removeItem('adminSettings');
                       alert('Preferencias locales eliminadas. Recargá la página para ver los valores iniciales.');
                     }

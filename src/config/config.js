@@ -114,6 +114,7 @@ export const ENDPOINTS = {
     // ============================================
     productos: {
         base: '/Productos',
+        admin: '/Productos/admin',
         porId: (id) => `/Productos/${id}`,
         porCategoria: (categoriaId) => `/Productos/categoria/${categoriaId}`,
         porMarca: (marcaId) => `/Productos/marca/${marcaId}`,

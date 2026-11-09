@@ -35,6 +35,8 @@ const STATUS_OPTIONS = [
   { value: 'inactivo', label: '❌ Inactivos' }
 ];
 
+const productIsActive = product => !(product.deletedAt ?? product.DeletedAt);
+
 // ============================================
 // COMPONENTE PRINCIPAL
 // ============================================
@@ -65,11 +67,14 @@ const AdminProducts = () => {
     try {
       setLoading(true);
       setError(null);
-      const data = await productoService.getAll();
-      setProducts(data || []);
+      const data = await productoService.getAllAdmin();
+      if (!Array.isArray(data)) throw new Error('El servidor no devolvió el listado de productos.');
+      setProducts(data);
     } catch (err) {
       console.error('Error al cargar productos:', err);
-      setError(err.response?.data?.Error || 'Error al cargar los productos');
+      setError(err.response?.status === 403
+        ? 'Cerrá sesión y volvé a ingresar al panel con tu cuenta de administrador.'
+        : serverError(err));
     } finally {
       setLoading(false);
     }
@@ -101,27 +106,30 @@ const AdminProducts = () => {
 
   // ===== FILTER PRODUCTS =====
   const filteredProducts = useMemo(() => {
+    const search = searchTerm.trim().toLowerCase();
+    const selectedCategoryId = Number(filterCategory);
+
     return products.filter(product => {
       const brandNames = product.marcas?.map(m => typeof m === 'string' ? m : m.nombre).join(' ') || '';
       const categoryNames = product.categorias?.map(c => typeof c === 'string' ? c : c.nombre).join(' ') || '';
       
       const matchSearch = 
-        product.nombre?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        brandNames.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        categoryNames.toLowerCase().includes(searchTerm.toLowerCase());
+        product.nombre?.toLowerCase().includes(search) ||
+        brandNames.toLowerCase().includes(search) ||
+        categoryNames.toLowerCase().includes(search);
       
       const matchCategory = 
         filterCategory === 'all' || 
-        product.categorias?.some(c => typeof c === 'string' ? c === categories.find(item => String(item.id) === filterCategory)?.nombre : String(c.id) === filterCategory);
+        product.categorias?.some(c => Number(c.id) === selectedCategoryId);
       
       const matchStatus = 
         filterStatus === 'all' ||
-        (filterStatus === 'activo' && !product.deletedAt) ||
-        (filterStatus === 'inactivo' && product.deletedAt);
+        (filterStatus === 'activo' && productIsActive(product)) ||
+        (filterStatus === 'inactivo' && !productIsActive(product));
       
       return matchSearch && matchCategory && matchStatus;
     });
-  }, [products, searchTerm, filterCategory, filterStatus, categories]);
+  }, [products, searchTerm, filterCategory, filterStatus]);
 
   // ===== HANDLERS =====
   const requestAction = (id, type) => {
@@ -239,7 +247,7 @@ const AdminProducts = () => {
     return 'N/D';
   };
 
-  const isActive = (product) => !product.deletedAt;
+  const isActive = productIsActive;
 
   // ============================================
   // RENDER: LOADING
@@ -284,7 +292,7 @@ const AdminProducts = () => {
               </button>
             </div>
 
-            <div className="cc-catalog-summary"><span><strong>{products.length}</strong> productos</span><span><i className="cc-dot" />{products.filter(p => !p.deletedAt).length} activos</span><span>{products.filter(p => !p.deletedAt && !p.stock).length} sin stock</span></div>
+            <div className="cc-catalog-summary"><span><strong>{products.length}</strong> productos</span><span><i className="cc-dot" />{products.filter(productIsActive).length} activos</span><span>{products.filter(p => productIsActive(p) && !p.stock).length} sin stock</span><span>{products.filter(p => !productIsActive(p)).length} inactivos</span></div>
             {notice && <div className="cc-feedback" role="status"><span>✓ {notice}</span><button type="button" onClick={() => setNotice('')} aria-label="Cerrar aviso">×</button></div>}
             <div className="search-bar">
               <div className="search-input-wrapper">
@@ -384,11 +392,11 @@ const AdminProducts = () => {
                         </td>
                         <td>
                           <div className="action-buttons">
-                            <button className="btn-action btn-action-edit" onClick={() => openEditModal(product)} disabled={openingModal} title="Editar producto" aria-label={`Editar ${product.nombre}`}>Editar</button>
+                            {isActive(product) && <button className="btn-action btn-action-edit" onClick={() => openEditModal(product)} disabled={openingModal} title="Editar producto" aria-label={`Editar ${product.nombre}`}>Editar</button>}
                             {isActive(product) ? (
                               <button className="btn-action btn-action-delete" onClick={() => handleDelete(product.id)} title="Desactivar producto" aria-label={`Desactivar ${product.nombre}`}>×</button>
                             ) : (
-                              <button className="btn-action btn-action-restore" onClick={() => handleRestore(product.id)} title="Restaurar producto" aria-label={`Restaurar ${product.nombre}`}>↻</button>
+                              <button className="btn-action btn-action-restore" onClick={() => handleRestore(product.id)} aria-label={`Restaurar ${product.nombre}`}>Restaurar</button>
                             )}
                           </div>
                         </td>
@@ -517,17 +525,24 @@ const ProductModal = ({ product, onClose, onSave, categories, brands, specificat
   return (
     <dialog ref={modalRef} className="cc-product-dialog" aria-labelledby="cc-product-heading"
       onCancel={event => { event.preventDefault(); if (!submitting) onClose(); }}>
-    <div className="cc-product-overlay">
-      <div className="modal-content modal-product" onClick={e => e.stopPropagation()}>
-        {/* HEADER CON BOTÓN CERRAR */}
-        <div className="modal-header">
-          <div><span className="cc-eyebrow">FICHA DEL CATÁLOGO</span><h3 id="cc-product-heading">{product ? 'Editar producto' : 'Nuevo producto'}</h3><p>Completá los datos y las características del producto.</p></div>
-          <button type="button" className="modal-close-btn" onClick={onClose} disabled={submitting} aria-label="Cerrar formulario" title="Cerrar">✕</button>
-        </div>
+      <div className="cc-product-shell">
+        <header className="cc-product-header">
+          <div>
+            <span className="cc-eyebrow">FICHA DEL CATÁLOGO</span>
+            <h3 id="cc-product-heading">{product ? 'Editar producto' : 'Nuevo producto'}</h3>
+            <p>Completá los datos y las características del producto.</p>
+          </div>
+          <button type="button" className="cc-product-close" onClick={onClose} disabled={submitting} aria-label="Cerrar formulario" title="Cerrar">✕</button>
+        </header>
 
-        <form onSubmit={handleSubmit}>
+        <form onSubmit={handleSubmit} className="cc-product-form">
           {(saveError || validationError) && <div className="cc-feedback cc-feedback--error" role="alert">{saveError || validationError}</div>}
-          {/* Nombre - Ocupa todo el ancho */}
+
+          <div className="cc-form-section-title cc-form-section-title--first">
+            <span aria-hidden="true">01</span>
+            <div><h4>Información básica</h4><small>Nombre, garantía e identificación interna.</small></div>
+          </div>
+
           <div className="form-group">
             <label htmlFor="cc-nombre">Nombre del Producto *</label>
             <input
@@ -541,55 +556,38 @@ const ProductModal = ({ product, onClose, onSave, categories, brands, specificat
             />
           </div>
 
-          <fieldset className="product-spec-picker" disabled={submitting}>
-            <legend>Especificaciones del producto</legend>
-            <p>Armá la ficha técnica seleccionando las características del producto.</p>
-            <div className="product-spec-picker__selected" aria-label="Especificaciones seleccionadas">
-              {formData.especificacionIds.map(id => {
-                const spec = specifications.find(item => Number(item.id) === id);
-                return <div className="product-spec-picker__chip" key={id}>
-                  <span><strong>{spec?.titulo || `Especificación #${id}`}</strong><small>{spec?.descripcion || 'Asignada actualmente'}</small></span>
-                  <button type="button" aria-label={`Quitar ${spec?.titulo || `especificación ${id}`}`} onClick={() => setFormData(prev => ({ ...prev, especificacionIds: prev.especificacionIds.filter(value => value !== id) }))}>×</button>
-                </div>;
-              })}
-              {!formData.especificacionIds.length && <p className="product-spec-picker__empty">Todavía no agregaste especificaciones.</p>}
+          <div className="form-row cc-details-fields">
+            <div className="form-group">
+              <label htmlFor="cc-garantia">Garantía</label>
+              <input
+                type="text"
+                id="cc-garantia" name="garantia"
+                value={formData.garantia}
+                onChange={handleChange}
+                placeholder="Ej: 12 meses"
+                disabled={submitting}
+              />
             </div>
-            <details className="product-spec-picker__catalog">
-              <summary><span>＋ Agregar o cambiar especificaciones</span><span className="product-spec-picker__count">{formData.especificacionIds.length} seleccionadas</span></summary>
-              <div className="product-spec-picker__body">
-            <input type="search" aria-label="Buscar especificaciones" placeholder="Buscar por título o contenido..."
-              value={specSearch} onChange={event => setSpecSearch(event.target.value)} />
 
-            <div className="product-spec-picker__list">
-              {formData.especificacionIds.filter(id => !specifications.some(spec => Number(spec.id) === id)).map(id => (
-                <label className="product-spec-picker__option" key={id}>
-                  <input type="checkbox" checked onChange={() => setFormData(prev => ({ ...prev,
-                    especificacionIds: prev.especificacionIds.filter(value => value !== id) }))} />
-                  <span>Especificación #{id} (asignada actualmente)</span>
-                </label>
-              ))}
-              {filteredSpecs.map(spec => (
-                <label className="product-spec-picker__option" key={spec.id}>
-                  <input type="checkbox" checked={formData.especificacionIds.includes(Number(spec.id))}
-                    onChange={event => {
-                      const checked = event.target.checked;
-                      setFormData(prev => ({ ...prev, especificacionIds: checked
-                        ? [...new Set([...prev.especificacionIds, Number(spec.id)])]
-                        : prev.especificacionIds.filter(id => id !== Number(spec.id)) }));
-                    }} />
-                  <span><strong>{spec.titulo || `Especificación #${spec.id}`}</strong><small>{spec.descripcion}</small></span>
-                </label>
-              ))}
-              {specifications.length === 0 && <p>No hay especificaciones creadas todavía.</p>}
-              {specifications.length > 0 && filteredSpecs.length === 0 && <p>No se encontraron coincidencias. Probá otra búsqueda.</p>}
+            <div className="form-group">
+              <label htmlFor="cc-codigoSerie">Código de Serie</label>
+              <input
+                type="text"
+                id="cc-codigoSerie" name="codigoSerie"
+                value={formData.codigoSerie}
+                onChange={handleChange}
+                placeholder="Código único del producto"
+                disabled={submitting}
+              />
             </div>
-            <p className="product-spec-picker__hint">¿Falta una característica? Creala desde la sección Especificaciones del administrador.</p>
-              </div>
-            </details>
-          </fieldset>
+          </div>
 
-          {/* Precios - 2 columnas */}
-          <div className="form-row">
+          <div className="cc-form-section-title">
+            <span aria-hidden="true">02</span>
+            <div><h4>Precio y oferta</h4><small>Definí el valor normal o calculá un descuento.</small></div>
+          </div>
+
+          <div className="form-row cc-pricing-fields">
             <div className="form-group">
               <label htmlFor="cc-precio">Precio * (ARS)</label>
               <input
@@ -648,35 +646,12 @@ const ProductModal = ({ product, onClose, onSave, categories, brands, specificat
             </div>
           </div>
 
-          {/* Garantía + Código Serie - 2 columnas */}
-          <div className="form-row">
-            <div className="form-group">
-              <label htmlFor="cc-garantia">Garantía</label>
-              <input
-                type="text"
-                id="cc-garantia" name="garantia"
-                value={formData.garantia}
-                onChange={handleChange}
-                placeholder="Ej: 12 meses"
-                disabled={submitting}
-              />
-            </div>
-
-            <div className="form-group">
-              <label htmlFor="cc-codigoSerie">Código de Serie</label>
-              <input
-                type="text"
-                id="cc-codigoSerie" name="codigoSerie"
-                value={formData.codigoSerie}
-                onChange={handleChange}
-                placeholder="Código único del producto"
-                disabled={submitting}
-              />
-            </div>
+          <div className="cc-form-section-title">
+            <span aria-hidden="true">03</span>
+            <div><h4>Disponibilidad</h4><small>Controlá el stock y las condiciones de envío.</small></div>
           </div>
 
-          {/* Checkboxes - 2 columnas */}
-          <div className="form-row checkboxes-row">
+          <div className="form-row checkboxes-row cc-availability-fields">
             <div className="form-group">
               <label className="checkbox-label">
                 <input
@@ -704,6 +679,11 @@ const ProductModal = ({ product, onClose, onSave, categories, brands, specificat
             </div>
           </div>
 
+          <div className="cc-form-section-title">
+            <span aria-hidden="true">04</span>
+            <div><h4>Clasificación</h4><small>Relacioná el producto con marcas y categorías.</small></div>
+          </div>
+
           <div className="form-row cc-relations">
             {[{ key: 'marcaIds', title: 'Marcas', items: brands }, { key: 'categoriaIds', title: 'Categorías', items: categories }].map(group => (
               <fieldset key={group.key} disabled={submitting} className="cc-choice-group">
@@ -726,8 +706,60 @@ const ProductModal = ({ product, onClose, onSave, categories, brands, specificat
             ))}
           </div>
 
+          <div className="cc-form-section-title">
+            <span aria-hidden="true">05</span>
+            <div><h4>Ficha técnica</h4><small>Características visibles en el detalle del producto.</small></div>
+          </div>
+
+          <fieldset className="product-spec-picker" disabled={submitting}>
+            <legend>Especificaciones del producto</legend>
+            <p>Armá la ficha técnica seleccionando las características del producto.</p>
+            <div className="product-spec-picker__selected" aria-label="Especificaciones seleccionadas">
+              {formData.especificacionIds.map(id => {
+                const spec = specifications.find(item => Number(item.id) === id);
+                return <div className="product-spec-picker__chip" key={id}>
+                  <span><strong>{spec?.titulo || `Especificación #${id}`}</strong><small>{spec?.descripcion || 'Asignada actualmente'}</small></span>
+                  <button type="button" aria-label={`Quitar ${spec?.titulo || `especificación ${id}`}`} onClick={() => setFormData(prev => ({ ...prev, especificacionIds: prev.especificacionIds.filter(value => value !== id) }))}>×</button>
+                </div>;
+              })}
+              {!formData.especificacionIds.length && <p className="product-spec-picker__empty">Todavía no agregaste especificaciones.</p>}
+            </div>
+            <details className="product-spec-picker__catalog">
+              <summary><span>＋ Agregar o cambiar especificaciones</span><span className="product-spec-picker__count">{formData.especificacionIds.length} seleccionadas</span></summary>
+              <div className="product-spec-picker__body">
+                <input type="search" aria-label="Buscar especificaciones" placeholder="Buscar por título o contenido..."
+                  value={specSearch} onChange={event => setSpecSearch(event.target.value)} />
+
+                <div className="product-spec-picker__list">
+                  {formData.especificacionIds.filter(id => !specifications.some(spec => Number(spec.id) === id)).map(id => (
+                    <label className="product-spec-picker__option" key={id}>
+                      <input type="checkbox" checked onChange={() => setFormData(prev => ({ ...prev,
+                        especificacionIds: prev.especificacionIds.filter(value => value !== id) }))} />
+                      <span>Especificación #{id} (asignada actualmente)</span>
+                    </label>
+                  ))}
+                  {filteredSpecs.map(spec => (
+                    <label className="product-spec-picker__option" key={spec.id}>
+                      <input type="checkbox" checked={formData.especificacionIds.includes(Number(spec.id))}
+                        onChange={event => {
+                          const checked = event.target.checked;
+                          setFormData(prev => ({ ...prev, especificacionIds: checked
+                            ? [...new Set([...prev.especificacionIds, Number(spec.id)])]
+                            : prev.especificacionIds.filter(id => id !== Number(spec.id)) }));
+                        }} />
+                      <span><strong>{spec.titulo || `Especificación #${spec.id}`}</strong><small>{spec.descripcion}</small></span>
+                    </label>
+                  ))}
+                  {specifications.length === 0 && <p>No hay especificaciones creadas todavía.</p>}
+                  {specifications.length > 0 && filteredSpecs.length === 0 && <p>No se encontraron coincidencias. Probá otra búsqueda.</p>}
+                </div>
+                <p className="product-spec-picker__hint">¿Falta una característica? Creala desde la sección Especificaciones del administrador.</p>
+              </div>
+            </details>
+          </fieldset>
+
           {/* Acciones */}
-          <div className="modal-actions">
+          <div className="cc-product-footer">
             <button type="button" className="btn-secondary" onClick={onClose} disabled={submitting}>
               Cancelar
             </button>
@@ -737,7 +769,6 @@ const ProductModal = ({ product, onClose, onSave, categories, brands, specificat
           </div>
         </form>
       </div>
-    </div>
     </dialog>
   );
 };
