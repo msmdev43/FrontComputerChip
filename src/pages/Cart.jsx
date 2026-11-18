@@ -180,10 +180,10 @@ function Cart() {
               </div>
 
               <div className="summary-actions">
-                <button className="btn-checkout" disabled aria-describedby="checkout-status">
-                  Ir a Pagar
-                </button>
-                <p id="checkout-status" role="status">La compra online estará disponible próximamente.</p>
+                <Link className="btn-checkout" to="/checkout" style={{ textAlign: 'center', textDecoration: 'none' }}>
+                  Preparar pedido
+                </Link>
+                <p id="checkout-status">Revisá tus datos y la entrega. Los productos están sujetos a disponibilidad del proveedor.</p>
                 <button className="btn-clear-cart" onClick={clearCart}>
                   Vaciar Carrito
                 </button>

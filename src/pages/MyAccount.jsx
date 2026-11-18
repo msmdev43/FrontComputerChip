@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { Navigate, Link } from 'react-router-dom';
 import { useCustomer } from '../context/CustomerContext';
 import { customerAuthService } from '../services/customerAuthService';
-import { featureFlags } from '../config/featureFlags';
 import '../styles/Account.css';
 export default function MyAccount() {
   const { user, isAuthenticated, logout } = useCustomer();
@@ -27,7 +26,7 @@ export default function MyAccount() {
       <dl>{[['Correo', data.email], ['Teléfono', data.celular], ['Ciudad', data.ciudad], ['Provincia', data.provincia]].map(([label, value]) =>
         <div key={label}><dt>{label}</dt><dd>{value || 'No informado'}</dd></div>)}</dl>
     </div>
-    {featureFlags.customerOrders && <Link className="account-button" to="/mis-pedidos">Ver mis pedidos</Link>}
+    <Link className="account-button" to="/mis-pedidos">Ver mis pedidos</Link>
     <button className="account-button" onClick={async () => { try { await logout(); } catch { /* La sesión local ya está cerrada. */ } }}>Cerrar sesión</button>
   </section>;
 }

@@ -18,6 +18,8 @@ import Contacto from './pages/Contacto'
 import Login from './pages/Login'      
 import Register from './pages/Register'
 import Cart from './pages/Cart'
+import Checkout from './pages/Checkout'
+import ComoComprar from './pages/ComoComprar'
 import ArmaTuPc from './pages/ArmaTuPc'
 import AdminRoutes from './routes/AdminRoutes'
 import BackToTop from './components/BackToTop';
@@ -52,6 +54,8 @@ function App() {
                       <Route path="/mi-cuenta" element={<MyAccount />} />
                       <Route path="/mis-pedidos" element={<MyOrders />} />
                       <Route path="/carrito" element={<Cart />} />
+                      <Route path="/checkout" element={<Checkout />} />
+                      <Route path="/como-comprar" element={<ComoComprar />} />
                       <Route path="/armatupc" element={<ArmaTuPc />} />
                       <Route path="*" element={<NotFound />} />
                     </Routes>

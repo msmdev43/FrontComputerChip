@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Navigate, Link, useNavigate } from 'react-router-dom';
+import { Navigate, Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useCustomer } from '../context/CustomerContext';
 import GoogleSignIn from '../components/GoogleSignIn';
 import logo from '../assets/LogoComputerChip.png';
@@ -7,14 +7,16 @@ import '../styles/Login.css';
 export default function Login({ register = false }) {
   const { isAuthenticated, loginGoogle } = useCustomer();
   const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const destination = params.get('next') === '/checkout' ? '/checkout' : '/mi-cuenta';
   const pending = useRef(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  if (isAuthenticated) return <Navigate to="/mi-cuenta" replace />;
+  if (isAuthenticated) return <Navigate to={destination} replace />;
   const authenticate = async credential => {
     if (pending.current) return;
     pending.current = true; setBusy(true); setError('');
-    try { await loginGoogle(credential); navigate('/mi-cuenta', { replace: true }); }
+    try { await loginGoogle(credential); navigate(destination, { replace: true }); }
     catch (err) { setError(err.response?.data?.error || err.response?.data?.Error || err.message || 'No pudimos iniciar tu sesión.'); }
     finally { pending.current = false; setBusy(false); }
   };

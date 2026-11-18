@@ -12,6 +12,7 @@ import '../../styles/Spinner.css';
 import '../../styles/admin/AdminProducts.css';
 import '../../styles/admin/ComputerChipAdmin.css';
 import AdminConfirmDialog from '../../components/Admin/AdminConfirmDialog';
+import ProductImagesDialog from '../../components/Admin/ProductImagesDialog';
 
 // ============================================
 // CONSTANTES
@@ -41,6 +42,7 @@ const productIsActive = product => !(product.deletedAt ?? product.DeletedAt);
 // COMPONENTE PRINCIPAL
 // ============================================
 const AdminProducts = () => {
+  const [imageProduct, setImageProduct] = useState(null);
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -393,6 +395,7 @@ const AdminProducts = () => {
                         <td>
                           <div className="action-buttons">
                             {isActive(product) && <button className="btn-action btn-action-edit" onClick={() => openEditModal(product)} disabled={openingModal} title="Editar producto" aria-label={`Editar ${product.nombre}`}>Editar</button>}
+                            {isActive(product) && <button className="btn-action btn-action-edit" onClick={() => setImageProduct(product)} aria-label={`Imágenes de ${product.nombre}`}>Imágenes</button>}
                             {isActive(product) ? (
                               <button className="btn-action btn-action-delete" onClick={() => handleDelete(product.id)} title="Desactivar producto" aria-label={`Desactivar ${product.nombre}`}>×</button>
                             ) : (
@@ -416,6 +419,7 @@ const AdminProducts = () => {
         </div>
       </div>
 
+      {imageProduct && <ProductImagesDialog product={imageProduct} onClose={() => setImageProduct(null)} />}
       {confirmation && <AdminConfirmDialog action={confirmation} busy={actionBusy} error={actionError}
         onCancel={() => { if (!actionBusy) setConfirmation(null); }} onConfirm={confirmAction} />}
       {/* MODAL REDISEÑADO */}

@@ -288,6 +288,7 @@ function ProductDetail() {
               </ul>
 
               {/* Acciones */}
+              <p className="detail-supplier-note">Sujeto a disponibilidad del proveedor. Confirmamos disponibilidad y plazo de preparación antes de solicitar el pago.</p>
               <div className="detail-actions-container">
                 {inStock && (
                   <div className="detail-action-row">
