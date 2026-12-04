@@ -1,8 +1,8 @@
 import { customerClient } from './customerAuthService';
 
-// Contrato nuevo. No activar con el antiguo POST /Pedidos basado en carrito de BD.
-export const checkoutEnabled = import.meta.env.VITE_CHECKOUT_ENABLED === 'true';
-export const productImagesEnabled = import.meta.env.VITE_PRODUCT_IMAGES_ENABLED === 'true';
+// Integración con CheckoutController. No utiliza el antiguo POST /Pedidos.
+export const checkoutEnabled = import.meta.env.VITE_CHECKOUT_ENABLED !== 'false';
+export const productImagesEnabled = import.meta.env.VITE_PRODUCT_IMAGES_ENABLED !== 'false';
 export const checkoutService = {
   async quote(payload) {
     const { data } = await customerClient.post('/Checkout/cotizacion', payload);
@@ -13,7 +13,7 @@ export const checkoutService = {
     return data;
   },
   async create(payload, key) {
-    const { data } = await customerClient.post('/Checkout/pedidos', payload, { headers: { 'Idempotency-Key': key } });
+    const { data } = await customerClient.post('/Checkout/pedidos', { cotizacionId: payload.cotizacionId }, { headers: { 'Idempotency-Key': key } });
     if (!data?.id || !data.numero || !data.estadoPedido) throw new Error('La respuesta del pedido está incompleta. Conservá tu carrito y consultá al negocio antes de reintentar.');
     return data;
   },

@@ -1,3 +1,4 @@
+import { mediaUrl } from './mediaUrl';
 // Formato común para los DTO del listado, detalle y carrito.
 export const normalizeText = value => String(value ?? '').normalize('NFD')
   .replace(/[\u0300-\u036f]/g, '').toLowerCase().trim().replace(/\s+/g, ' ');
@@ -45,6 +46,7 @@ export function normalizeProduct(product = {}) {
   ]);
   const images = (Array.isArray(product.imagenes) ? product.imagenes : [])
     .map((img, index) => typeof img === 'string' ? { url: img, orden: index } : img)
+    .map(img => img && { ...img, url: mediaUrl(img.url) })
     .filter(img => img?.url).sort((a, b) => (a.orden || 0) - (b.orden || 0));
   const pricing = getProductPricing(product);
   return {
@@ -53,7 +55,7 @@ export function normalizeProduct(product = {}) {
     stockQuantified: product.stockQuantified ?? (typeof product.stock !== 'boolean'),
     categorias: categories, marcas: brands,
     categoria: categories[0] || '', marca: brands[0] || '',
-    imagenes: images, imagen: product.imagen || images[0]?.url || '/images/product-placeholder.webp',
+    imagenes: images, imagen: mediaUrl(product.imagen) || images[0]?.url || '/images/product-placeholder.webp',
     envioGratis: [true, 1, '1'].includes(product.envioGratis) ? 1 : 0,
     precio: pricing.hasOffer ? pricing.originalPrice : pricing.price,
     oferta: pricing.hasOffer ? { ...(typeof product.oferta === 'object' ? product.oferta : {}),

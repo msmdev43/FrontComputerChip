@@ -34,7 +34,12 @@ export function CartProvider({ children }) {
       ? { ...item, cantidad: clampQuantity(quantity, item) } : item));
   };
   const clearCart = () => setCartItems([]);
-  return <CartContext.Provider value={{ isCartOpen, openCart, closeCart, cartItems, addToCart, addManyToCart, removeFromCart, updateQuantity, clearCart,
+  // Quitar únicamente las cantidades compradas. Conservar lo agregado durante la solicitud.
+  const removePurchasedItems = purchased => setCartItems(items => items.map(item => {
+    const bought = purchased.find(product => sameProduct(product.id, item.id));
+    return bought ? { ...item, cantidad: item.cantidad - bought.cantidad } : item;
+  }).filter(item => item.cantidad > 0));
+  return <CartContext.Provider value={{ isCartOpen, openCart, closeCart, cartItems, addToCart, addManyToCart, removeFromCart, updateQuantity, clearCart, removePurchasedItems,
     getCartTotal: shippingCost => cartTotals(cartItems, shippingCost),
     getItemCount: () => cartItems.reduce((sum, item) => sum + item.cantidad, 0),
   }}>{children}</CartContext.Provider>;
