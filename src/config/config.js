@@ -37,6 +37,7 @@ export const ENDPOINTS = {
     // USUARIOS - Gestión de usuarios
     // ============================================
     usuarios: {
+        perfil: (id) => `/Usuario/perfil/${id}`,
         all: '/Usuario/getAll',          
         porId: (id) => `/Usuario/${id}`,
         me: '/Usuario/me',

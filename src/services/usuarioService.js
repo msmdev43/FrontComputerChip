@@ -8,6 +8,11 @@ export const usuarioService = {
     return data;
   },
 
+  putPerfil: async (id, perfil) => {
+    const { data } = await clienteAxios.put(ENDPOINTS.usuarios.perfil(id), perfil);
+    return data;
+  },
+
   getById: async (id) => {
     const { data } = await clienteAxios.get(ENDPOINTS.usuarios.porId(id));
     return data;
