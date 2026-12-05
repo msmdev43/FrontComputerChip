@@ -44,7 +44,9 @@ export const ENDPOINTS = {
         buscar: (q) => `/Usuario/buscar?q=${encodeURIComponent(q)}`,
         recientes: (days = 7) => `/Usuario/recientes?days=${days}`,
         stats: '/Usuario/stats',
-        eliminar: (id) => `/Usuario/${id}`
+        eliminar: (id) => `/Usuario/${id}`,
+        toggleFavorito: (productoId) => `/Usuario/favoritos/toggle/${productoId}`,
+        checkFavorito: (productoId) => `/Usuario/favoritos/check/${productoId}`
     },
 
     // ============================================

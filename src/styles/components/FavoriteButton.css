@@ -1,0 +1,136 @@
+/* =========================================
+   ESTILOS BASE DEL BOTÓN
+   ========================================= */
+   .favorite-btn-wrapper {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-favorite {
+  position: relative;
+  width: 42px; 
+  height: 42px;
+  border-radius: 50%;
+  background: rgba(20, 20, 25, 0.65); 
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  color: #d1d5db; 
+  backdrop-filter: blur(8px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  padding: 0;
+  z-index: 10; /* Asegura que el botón esté por encima de la imagen */
+}
+
+.main-heart {
+  width: 22px;
+  height: 22px;
+  transition: all 0.2s ease;
+}
+
+.btn-favorite:hover {
+  background: rgba(255, 255, 255, 0.15);
+  transform: scale(1.1);
+  color: #ef4444;
+}
+
+[data-theme="light"] .btn-favorite {
+  background: rgba(255, 255, 255, 0.9);
+  color: #4b5563;
+  border-color: rgba(0, 0, 0, 0.1);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+[data-theme="light"] .btn-favorite:hover {
+  background: #fff;
+  color: #ef4444;
+}
+
+/* =========================================
+   ESTADO ACTIVO Y LATIDO
+   ========================================= */
+
+.btn-favorite.is-active {
+  background: rgba(239, 68, 68, 0.15);
+  border-color: rgba(239, 68, 68, 0.4);
+}
+
+.btn-favorite.is-active .main-heart {
+  animation: heart-beat 1.5s infinite;
+}
+
+@keyframes heart-beat {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.15); }
+}
+
+/* =========================================
+   LA EXPLOSIÓN DE PARTÍCULAS
+   ========================================= */
+.favorite-btn-wrapper.animate-burst .btn-favorite {
+  animation: pop-button 0.4s ease;
+}
+
+@keyframes pop-button {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.25); }
+  100% { transform: scale(1); }
+}
+
+.heart-particles {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  z-index: 20; 
+}
+
+.particle {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  color: #ef4444;
+  opacity: 0; 
+  top: -7px;
+  left: -7px;
+  filter: drop-shadow(0 0 4px rgba(251, 191, 36, 0.6));
+}
+
+/* Animaciones (distancias más cortas para que no las corte la tarjeta) */
+.favorite-btn-wrapper.animate-burst .p1 { animation: particle-1 0.6s ease-out forwards; }
+.favorite-btn-wrapper.animate-burst .p2 { animation: particle-2 0.6s ease-out forwards; }
+.favorite-btn-wrapper.animate-burst .p3 { animation: particle-3 0.6s ease-out forwards; }
+.favorite-btn-wrapper.animate-burst .p4 { animation: particle-4 0.6s ease-out forwards; }
+.favorite-btn-wrapper.animate-burst .p5 { animation: particle-5 0.6s ease-out forwards; }
+.favorite-btn-wrapper.animate-burst .p6 { animation: particle-6 0.6s ease-out forwards; }
+
+@keyframes particle-1 {
+  0% { opacity: 1; transform: translate(0, 0) scale(0.5); }
+  100% { opacity: 0; transform: translate(-20px, -20px) scale(1) rotate(-45deg); }
+}
+@keyframes particle-2 {
+  0% { opacity: 1; transform: translate(0, 0) scale(0.5); }
+  100% { opacity: 0; transform: translate(20px, -20px) scale(1) rotate(45deg); }
+}
+@keyframes particle-3 {
+  0% { opacity: 1; transform: translate(0, 0) scale(0.5); }
+  100% { opacity: 0; transform: translate(-25px, 0) scale(1) rotate(-90deg); }
+}
+@keyframes particle-4 {
+  0% { opacity: 1; transform: translate(0, 0) scale(0.5); }
+  100% { opacity: 0; transform: translate(25px, 0) scale(1) rotate(90deg); }
+}
+@keyframes particle-5 {
+  0% { opacity: 1; transform: translate(0, 0) scale(0.5); }
+  100% { opacity: 0; transform: translate(-20px, 20px) scale(1) rotate(-135deg); }
+}
+@keyframes particle-6 {
+  0% { opacity: 1; transform: translate(0, 0) scale(0.5); }
+  100% { opacity: 0; transform: translate(20px, 20px) scale(1) rotate(135deg); }
+}

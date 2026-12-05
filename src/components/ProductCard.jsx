@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { formatPrice } from '../config/currency';
 import { normalizeProduct, getProductPricing } from '../utils/productUtils';
 import { getProductUrl } from '../utils/slugUtils';
+import FavoriteButton from './FavoriteButton'; 
 import '../styles/components/ProductCard.css';
 
 function CardImage({ src, name }) {
@@ -23,6 +24,7 @@ function CardImage({ src, name }) {
 export default function ProductCard({ product, onViewDetails }) {
   const item = normalizeProduct(product);
   const { hasOffer, price, originalPrice, savings, discountPercent } = getProductPricing(item);
+  
   return (
     <Link className="pc-card pc-clickable" to={getProductUrl(item)} onClick={event => {
       if (onViewDetails && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey && event.button === 0) {
@@ -30,7 +32,16 @@ export default function ProductCard({ product, onViewDetails }) {
       }
     }}>
       {hasOffer && <div className="pc-discount-badge">-{discountPercent}%</div>}
-      <div className="pc-image-container"><CardImage key={item.imagen} src={item.imagen} name={item.nombre} /></div>
+      
+      <div className="pc-image-container">
+        <CardImage key={item.imagen} src={item.imagen} name={item.nombre} />
+        
+        {/* BOTÓN DEL CORAZÓN*/}
+        <div className="pc-favorite-wrapper">
+          <FavoriteButton productoId={item.id} />
+        </div>
+      </div>
+
       <div className="pc-info">
         <div className="pc-brand">{item.marca || 'ComputerChip'}</div>
         <h3 className="pc-name">{item.nombre}</h3>
