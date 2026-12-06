@@ -7,6 +7,7 @@ import '../styles/ProductDetail.css';
 import { createSlug } from '../utils/slugUtils';
 import { formatPrice } from '../config/currency';
 import { normalizeProduct, getProductPricing, getQuantityLimit } from '../utils/productUtils';
+import FavoriteButton from '../components/FavoriteButton';
 
 function ProductDetail() {
   const { id, slug } = useParams();
@@ -307,6 +308,9 @@ function ProductDetail() {
                     >
                       {addedToCart ? '✅ AGREGADO' : (remainingStock < 1 ? 'STOCK EN TU CARRITO' : 'AGREGAR AL CARRITO')}
                     </button>
+                    <div className="detail-favorite-wrapper">
+                      <FavoriteButton productoId={product.id || id} />
+                    </div>
                   </div>
                 )}
 
