@@ -46,7 +46,8 @@ export const ENDPOINTS = {
         stats: '/Usuario/stats',
         eliminar: (id) => `/Usuario/${id}`,
         toggleFavorito: (productoId) => `/Usuario/favoritos/toggle/${productoId}`,
-        checkFavorito: (productoId) => `/Usuario/favoritos/check/${productoId}`
+        checkFavorito: (productoId) => `/Usuario/favoritos/check/${productoId}`,
+        getFavoritos: '/Usuario/favoritos',
     },
 
     // ============================================

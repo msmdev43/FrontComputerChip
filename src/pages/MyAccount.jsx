@@ -97,6 +97,9 @@ export default function MyAccount() {
             <p className="account-email">{profile?.email || 'Sin correo'}</p>
             
             <div className="sidebar-actions">
+              <Link className="btn btn-outline" to="/mis-favoritos">
+                Mis Favoritos ❤️
+              </Link>
               <Link className="btn btn-outline" to="/mis-pedidos">
                 Mis Pedidos
               </Link>

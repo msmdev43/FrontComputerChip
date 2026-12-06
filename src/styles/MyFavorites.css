@@ -1,0 +1,115 @@
+/* =========================================
+   CONTENEDOR PRINCIPAL DE LA PÁGINA
+   ========================================= */
+.favorites-page {
+  max-width: 1200px;
+  width: 100%;
+  margin: 3rem auto;
+  padding: 0 1.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center; /* Centra el header y los productos */
+  min-height: 60vh;
+}
+
+.favorites-header {
+  display: flex;
+  align-items: center; 
+  justify-content: center; 
+  gap: 1rem; 
+  margin-bottom: 2rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--border-color, #33333d);
+  width: 100%;
+}
+
+.favorites-header h1 {
+  font-size: 2rem;
+  margin: 0;
+}
+
+/* Botón de la flecha */
+.btn-back-circle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--bg-card, #1e1e24);
+  color: var(--text-main, #f3f4f6);
+  border: 1px solid var(--border-color, #33333d);
+  text-decoration: none;
+  font-size: 1.2rem;
+  transition: all 0.2s ease;
+}
+
+.btn-back-circle:hover {
+  background: var(--primary, #7c3aed);
+  color: white;
+  border-color: var(--primary);
+  transform: translateX(-4px);
+}
+
+/* =========================================
+   GRILLA DE PRODUCTOS (CENTRADA)
+   ========================================= */
+.favorites-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center; /* Esto centra las tarjetas si hay pocas */
+  gap: 1.5rem;
+  width: 100%;
+}
+
+/* Forzamos a que las tarjetas no se estiren más de la cuenta */
+.favorites-grid > * {
+  width: 100%;
+  max-width: 280px; /* Ajustá este número si tus tarjetas son más anchas o angostas */
+}
+
+/* =========================================
+   ESTADO VACÍO Y ERRORES
+   ========================================= */
+.favorites-empty {
+  text-align: center;
+  padding: 4rem 1rem;
+  background: var(--bg-card, #1e1e24);
+  border: 1px solid var(--border-color, #33333d);
+  border-radius: 16px;
+  width: 100%;
+}
+
+.favorites-empty h2 {
+  margin-bottom: 0.5rem;
+}
+
+.favorites-empty p {
+  color: var(--text-muted, #9ca3af);
+  margin-bottom: 1.5rem;
+}
+
+.btn-explore {
+  display: inline-block;
+  padding: 0.8rem 1.5rem;
+  background: var(--primary, #7c3aed);
+  color: white;
+  text-decoration: none;
+  border-radius: 8px;
+  font-weight: 600;
+  transition: background 0.2s;
+}
+
+.btn-explore:hover {
+  background: var(--primary-hover, #6d28d9);
+}
+
+.favorites-error {
+  color: #ef4444;
+  background: #ef444415;
+  padding: 1rem;
+  border-radius: 8px;
+  border: 1px solid #ef444430;
+  width: 100%;
+  text-align: center;
+}

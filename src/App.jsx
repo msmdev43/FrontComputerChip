@@ -24,6 +24,7 @@ import ArmaTuPc from './pages/ArmaTuPc'
 import AdminRoutes from './routes/AdminRoutes'
 import BackToTop from './components/BackToTop';
 import BenefitsBanner from './components/BenefitsBanner';
+import MyFavorites from './pages/MyFavorites';
 import './App.css'
 
 function App() {
@@ -58,6 +59,7 @@ function App() {
                       <Route path="/como-comprar" element={<ComoComprar />} />
                       <Route path="/armatupc" element={<ArmaTuPc />} />
                       <Route path="*" element={<NotFound />} />
+                      <Route path="/mis-favoritos" element={<MyFavorites />} />
                     </Routes>
                   </div>
                 </div>

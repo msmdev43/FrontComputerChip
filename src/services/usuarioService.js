@@ -51,13 +51,18 @@ export const usuarioService = {
 
   toggleFavorito: async (productoId) => {
     const { data } = await customerClient.post(ENDPOINTS.usuarios.toggleFavorito(productoId));
-    return data; // Devuelve { message, isFavorito }
+    return data;
   },
 
   checkFavorito: async (productoId) => {
     const { data } = await customerClient.get(ENDPOINTS.usuarios.checkFavorito(productoId));
-    return data; // Devuelve { isFavorito }
+    return data; 
   },
+  
+  getFavoritos: async () => {
+    const { data } = await customerClient.get(ENDPOINTS.usuarios.getFavoritos);
+    return data; 
+  }
 };
 
 export default usuarioService;
