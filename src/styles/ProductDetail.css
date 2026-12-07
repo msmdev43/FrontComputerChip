@@ -359,22 +359,8 @@
   height: 100%;
 }
 
-.detail-favorite-wrapper .btn-favorite {
-  width: 56px !important;
-  height: 56px !important;
-  border-radius: 10px !important; /* Mismo borde que "Agregar al carrito" */
-  background: var(--code-bg) !important; /* Fondo igual al de la cantidad */
-  border: 1px solid var(--border) !important;
-}
 
-.detail-favorite-wrapper .btn-favorite:hover {
-  border-color: var(--accent) !important;
-}
 
-.detail-favorite-wrapper .main-heart {
-  width: 24px;
-  height: 24px;
-}
 
 .detail-quantity-selector {
   display: flex;
@@ -876,10 +862,7 @@
   .detail-actions-container .detail-action-row {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) auto;
   }
-  .detail-favorite-wrapper .btn-favorite {
-    width: 44px !important;
-    height: 56px !important; /* Mantiene el alto pero se achica a lo ancho */
-  }
+
 }
 
 @media (max-width: 400px) {
@@ -978,22 +961,8 @@
   display: flex; 
 }
 
-.detail-favorite-wrapper .btn-favorite {
-  width: 56px !important;
-  height: 56px !important;
-  border-radius: 10px !important;
-  background: var(--code-bg) !important;
-  border: 1px solid var(--border) !important;
-}
 
-.detail-favorite-wrapper .btn-favorite:hover {
-  border-color: var(--accent) !important;
-}
 
-.detail-favorite-wrapper .main-heart { 
-  width: 24px; 
-  height: 24px; 
-}
 
 .detail-actions-container .detail-buy-now-btn { 
   min-height: 56px; 
@@ -1015,8 +984,18 @@
     font-size: .7rem; 
     letter-spacing: 0; 
   }
-  .detail-favorite-wrapper .btn-favorite {
-    width: 48px !important;
-    height: 56px !important; 
-  }
+
 }
+
+.detail-favorite-wrapper { --heart-size: 48px; }
+.detail-enlarge { position: absolute; inset: 0; width: 100%; border: 0; padding: 0; background: transparent; cursor: zoom-in; }
+.detail-enlarge:focus-visible { outline: 3px solid var(--text-h); outline-offset: -4px; }
+.detail-enlarge span {
+  position: absolute; right: 12px; bottom: 12px; display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 10px; border: 1px solid var(--border); border-radius: 8px;
+  background: var(--bg); color: var(--text-h); font: 600 .78rem var(--sans);
+}
+.shop-dialog.photo-dialog { width: min(68rem, calc(100% - 1.5rem)); }
+.photo-dialog .shop-dialog__body { display: grid; gap: 10px; padding: 10px; }
+.photo-dialog__image { display: block; width: 100%; height: min(68dvh, 55vw); min-height: min(38dvh, 14rem); object-fit: contain; background: var(--code-bg); border-radius: 8px; }
+.photo-controls { display: flex; align-items: center; justify-content: center; gap: 1.15rem; font-size: .85rem; }

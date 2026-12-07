@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { productoService } from '../services/productoService';
 import { useCart } from '../context/CartContext';
@@ -7,10 +7,16 @@ import '../styles/ProductDetail.css';
 import { createSlug } from '../utils/slugUtils';
 import { formatPrice } from '../config/currency';
 import { normalizeProduct, getProductPricing, getQuantityLimit } from '../utils/productUtils';
+import ShopDialog from '../components/ShopDialog';
+import { FiChevronLeft, FiChevronRight, FiMaximize2 } from 'react-icons/fi';
 import FavoriteButton from '../components/FavoriteButton';
 
 function ProductDetail() {
   const { id, slug } = useParams();
+  return <ProductPage key={`${id}:${slug || ''}`} id={id} slug={slug} />;
+}
+
+function ProductPage({ id, slug }) {
   const navigate = useNavigate();
   const { addToCart, cartItems } = useCart();
 
@@ -18,6 +24,7 @@ function ProductDetail() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [activeImage, setActiveImage] = useState(0);
+  const [photoOpen, setPhotoOpen] = useState(false);
   const [quantity, setQuantity] = useState(1);
   const [activeTab, setActiveTab] = useState('especificaciones');
   const [openQuestion, setOpenQuestion] = useState(null);
@@ -26,62 +33,41 @@ function ProductDetail() {
   const [isShareModalOpen, setIsShareModalOpen] = useState(false);
   const [relatedProducts, setRelatedProducts] = useState([]);
 
-  // ===== LOAD PRODUCT =====
-  const loadProduct = useCallback(async () => {
-    try {
-      setLoading(true);
-      setError(null);
-
-      // ✅ Acepta id numérico o string (Mongo/ObjectId)
-      const productId = id;
-      if (!productId) {
-        setError('ID de producto inválido');
-        setLoading(false);
-        return;
-      }
-
-      const data = await productoService.getById(productId);
-
-      if (!data) {
-        setError('Producto no encontrado');
-        setLoading(false);
-        return;
-      }
-
-      // Verificar slug
-      const expectedSlug = createSlug(data.nombre);
-      if (slug && slug !== expectedSlug) {
-        navigate(`/productos/${expectedSlug}/${productId}`, { replace: true });
-        return;
-      }
-
-      setProduct(normalizeProduct(data));
-
-      // Cargar productos relacionados
-      try {
-        const related = await productoService.getRelated(productId);
-        
-        setRelatedProducts((related || []).filter(p => !p.deletedAt).map(normalizeProduct));
-      } catch (err) {
-        console.warn('No se pudieron cargar productos relacionados:', err);
-      }
-
-    } catch (err) {
-      console.error('Error al cargar producto:', err);
-      setError(err.response?.data?.Error || 'Error al cargar el producto');
-    } finally {
-      setLoading(false);
-    }
-  }, [id, slug, navigate]);
-
   useEffect(() => {
+    let active = true;
+
+    async function loadProduct() {
+      try {
+        const data = await productoService.getById(id);
+        if (!active) return;
+        if (!data) {
+          setError('Producto no encontrado');
+          return;
+        }
+        const expectedSlug = createSlug(data.nombre);
+        if (slug && slug !== expectedSlug) {
+          navigate(`/productos/${expectedSlug}/${id}`, { replace: true });
+          return;
+        }
+        setProduct(normalizeProduct(data));
+      } catch (err) {
+        if (active) setError(err.response?.data?.Error || 'Error al cargar el producto');
+        return;
+      } finally {
+        if (active) setLoading(false);
+      }
+
+      try {
+        const related = await productoService.getRelated(id);
+        if (active) setRelatedProducts((related || []).filter(p => !p.deletedAt).map(normalizeProduct));
+      } catch (err) {
+        if (active) console.warn('No se pudieron cargar productos relacionados:', err);
+      }
+    }
+
     loadProduct();
-    // Resetear estado al cambiar de producto
-    setActiveImage(0);
-    setQuantity(1);
-    setActiveTab('especificaciones');
-    setAddedToCart(false);
-  }, [loadProduct]);
+    return () => { active = false; };
+  }, [id, slug, navigate]);
 
   // ===== HELPERS =====
   // ===== HANDLERS =====
@@ -187,7 +173,13 @@ function ProductDetail() {
   const categoryName = categoria?.nombre || categoria || 'N/A';
 
   const sortedImages = [...imagenes].sort((a, b) => (a.orden || 0) - (b.orden || 0));
-  const mainImage = sortedImages[activeImage]?.url || '/images/product-placeholder.webp';
+  const placeholder = '/images/product-placeholder.webp';
+  const mainImage = sortedImages[activeImage]?.url || product.imagen || placeholder;
+  const canEnlarge = mainImage !== placeholder;
+  const movePhoto = step => setActiveImage(index => (index + step + sortedImages.length) % sortedImages.length);
+  const imageFallback = event => {
+    if (event.currentTarget.getAttribute('src') !== placeholder) event.currentTarget.src = placeholder;
+  };
 
   return (
     <div className="detail-wrapper">
@@ -231,11 +223,11 @@ function ProductDetail() {
                 {discountPercent > 0 && (
                   <div className="detail-discount-badge">-{discountPercent}%</div>
                 )}
-                <img
-                  src={mainImage}
-                  alt={nombre}
-                  onError={(e) => { e.target.src = '/images/product-placeholder.webp'; }}
-                />
+                <img src={mainImage} alt={nombre} onError={imageFallback} />
+                {canEnlarge && <button type="button" className="detail-enlarge" aria-haspopup="dialog"
+                  aria-label={`Ampliar imagen de ${nombre}`} onClick={() => setPhotoOpen(true)}>
+                  <span><FiMaximize2 aria-hidden="true" /> Ampliar</span>
+                </button>}
               </div>
 
               {sortedImages.length > 1 && (
@@ -449,6 +441,20 @@ function ProductDetail() {
           )}
         </div>
       </section>
+
+      {photoOpen && canEnlarge && <ShopDialog title={nombre} className="photo-dialog"
+        onDismiss={() => setPhotoOpen(false)} onKeyDown={event => {
+          if (sortedImages.length < 2 || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+          event.preventDefault();
+          movePhoto(event.key === 'ArrowLeft' ? -1 : 1);
+        }}>
+        <img className="photo-dialog__image" src={mainImage} alt={`${nombre}, vista ${activeImage + 1}`} onError={imageFallback} />
+        {sortedImages.length > 1 && <div className="photo-controls">
+          <button type="button" onClick={() => movePhoto(-1)} aria-label="Imagen anterior"><FiChevronLeft /></button>
+          <span aria-live="polite">{activeImage + 1} de {sortedImages.length}</span>
+          <button type="button" onClick={() => movePhoto(1)} aria-label="Imagen siguiente"><FiChevronRight /></button>
+        </div>}
+      </ShopDialog>}
 
       {/* Share Modal */}
       <ShareModal

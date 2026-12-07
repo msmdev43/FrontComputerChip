@@ -1,89 +1,19 @@
-/* =========================================
-   ESTILOS BASE DEL BOTÓN
-   ========================================= */
-   .favorite-btn-wrapper {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
+.favorite-btn-wrapper { position: relative; display: inline-flex; line-height: 1; }
 .btn-favorite {
-  position: relative;
-  width: 42px !important; 
-  height: 42px !important;
-  min-width: 42px !important;
-  min-height: 42px !important;
-  border-radius: 50% !important; /* Fuerza a que sea redondo */
-  background: rgba(20, 20, 25, 0.65) !important; 
-  border: 1px solid rgba(255, 255, 255, 0.15) !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  cursor: pointer;
-  transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-  color: #d1d5db; 
-  backdrop-filter: blur(8px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-  padding: 0 !important; /* Quita cualquier padding que lo aplaste */
-  flex-shrink: 0;
-  z-index: 10;
+  display: grid; place-items: center; width: var(--heart-size, 44px); height: var(--heart-size, 44px);
+  padding: 0; line-height: 1; border-radius: 50%; cursor: pointer;
+  border: 1px solid #a29bab; color: #493c56; background: #fff;
+  box-shadow: 0 2px 8px #1f112524;
 }
-
-.main-heart {
-  width: 22px;
-  height: 22px;
-  transition: all 0.2s ease;
-}
-
-.btn-favorite:hover {
-  background: rgba(255, 255, 255, 0.15);
-  transform: scale(1.1);
-  color: #ef4444;
-}
-
-[data-theme="light"] .btn-favorite {
-  background: rgba(255, 255, 255, 0.9);
-  color: #4b5563;
-  border-color: rgba(0, 0, 0, 0.1);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-}
-[data-theme="light"] .btn-favorite:hover {
-  background: #fff;
-  color: #ef4444;
-}
-
-/* =========================================
-   ESTADO ACTIVO Y LATIDO
-   ========================================= */
-
-.btn-favorite.is-active {
-  background: rgba(239, 68, 68, 0.15);
-  border-color: rgba(239, 68, 68, 0.4);
-}
-
-.btn-favorite.is-active .main-heart {
-  animation: heart-beat 1.5s infinite;
-}
-
-@keyframes heart-beat {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.15); }
-}
-
-/* =========================================
-   LA EXPLOSIÓN DE PARTÍCULAS
-   ========================================= */
-.favorite-btn-wrapper.animate-burst .btn-favorite {
-  animation: pop-button 0.4s ease;
-}
-
-@keyframes pop-button {
-  0% { transform: scale(1); }
-  50% { transform: scale(1.25); }
-  100% { transform: scale(1); }
-}
-
+[data-theme="dark"] .btn-favorite { background: #24222a; color: #f4edf8; border-color: #746c80; }
+.btn-favorite.is-active { color: #b5274d; border-color: currentColor; }
+[data-theme="dark"] .btn-favorite.is-active { color: #ff839c; }
+.btn-favorite:hover { border-color: currentColor; }
+.btn-favorite:focus-visible { outline: 3px solid var(--text-h); outline-offset: 2px; }
+.btn-favorite:disabled { cursor: progress; }
+.btn-favorite .main-heart { display: block; width: 22px; height: 22px; }
+.favorite-btn-wrapper.animate-burst .main-heart { animation: favorite-pop .36s ease-out; }
+@keyframes favorite-pop { 50% { transform: scale(1.18); } }
 .heart-particles {
   position: absolute;
   top: 50%;
@@ -136,4 +66,13 @@
 @keyframes particle-6 {
   0% { opacity: 1; transform: translate(0, 0) scale(0.5); }
   100% { opacity: 0; transform: translate(20px, 20px) scale(1) rotate(135deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .favorite-btn-wrapper.animate-burst .main-heart { animation: none; }
+  .heart-particles { display: none; }
+}
+.favorite-error {
+  position: absolute; z-index: 3; right: 0; bottom: 100%; margin-bottom: 4px; padding: 6px;
+  width: 9rem; max-width: 45vw; border: 1px solid var(--border); border-radius: 6px;
+  background: var(--bg); color: var(--text-h); font-size: .72rem; line-height: 1.25;
 }

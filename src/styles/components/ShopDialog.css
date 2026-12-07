@@ -1,0 +1,48 @@
+.shop-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  padding: 0;
+  width: min(38rem, calc(100% - 1.5rem));
+  max-height: calc(100dvh - 2rem);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--bg);
+  color: var(--text-h);
+  text-align: start;
+  box-shadow: 0 24px 84px #08061255;
+}
+.shop-dialog::backdrop { background: rgb(12 10 19 / 70%); }
+html:has(.shop-dialog[open]), body:has(.shop-dialog[open]) { overflow: hidden; }
+.shop-dialog__panel {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 2rem - 2px);
+}
+.shop-dialog__header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: .75rem 1.1rem;
+  border-bottom: 1px solid var(--border);
+}
+.shop-dialog__header h2 { margin: 0; font-size: 1.12rem; font-weight: 650; overflow-wrap: anywhere; }
+.shop-dialog__close, .photo-controls button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--code-bg);
+  color: var(--text-h);
+  font-size: 1.15rem;
+  cursor: pointer;
+}
+.shop-dialog button:focus-visible { outline: 2px solid var(--text-h); outline-offset: 2px; }
+.shop-dialog__body { padding: 1.1rem; min-height: 0; overflow: auto; overscroll-behavior: contain; }

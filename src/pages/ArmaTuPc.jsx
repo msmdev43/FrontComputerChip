@@ -10,7 +10,6 @@ import CategoriaSelector from '../components/UI/CategoriaSelector';
 import BarraProgreso from '../components/UI/BarraProgreso';
 import ResumenBuild from '../components/UI/ResumenBuild';
 import { getCategoriaMeta } from '../components/UI/categoriasMeta';
-import ThemeToggle from '../components/ThemeToggle';
 import '../styles/armaTuPc.css';
 
 const formatPrecio = (v) =>
@@ -41,9 +40,10 @@ export default function ArmaTuPc() {
           categoriaService.getAll(),
           marcaService.getAll(),
         ]);
-        setCategorias(cats);
-        setMarcas(mrcs);
-        if (cats.length > 0) setCategoriaActivaId(cats[0].id);
+        const active = cats.filter(category => !category.deletedAt);
+        setCategorias(active);
+        setMarcas(mrcs.filter(brand => !brand.deletedAt));
+        if (active.length) setCategoriaActivaId(active[0].id);
       } catch (err) {
         setError('No se pudieron cargar los datos iniciales');
         console.error('[ArmaTuPc]', err);
@@ -57,23 +57,27 @@ export default function ArmaTuPc() {
   // -------- 2) Productos de la categoría activa --------
   useEffect(() => {
     if (!categoriaActivaId) return;
+    let active = true;
     const cargarProductos = async () => {
       try {
         setLoadingProds(true);
         setError(null);
         const data = await productoService.getByCategoria(categoriaActivaId);
+        if (!active) return;
         setProductosCategoria(data.filter(product => !product.deletedAt).map(product => {
           const normalized = normalizeProduct(product);
           return { ...normalized, isOnSale: !!normalized.oferta };
         }));
       } catch (err) {
+        if (!active) return;
         setError('No se pudieron cargar los productos');
         console.error('[ArmaTuPc]', err);
       } finally {
-        setLoadingProds(false);
+        if (active) setLoadingProds(false);
       }
     };
     cargarProductos();
+    return () => { active = false; };
   }, [categoriaActivaId]);
 
   // -------- Derivados --------
@@ -149,7 +153,6 @@ export default function ArmaTuPc() {
       <header className="atp__header">
         <div className="atp__header-top">
           <h1>Armá tu PC</h1>
-          <ThemeToggle />
         </div>
         <div className="atp__header-progreso">
           <BarraProgreso actual={completados} total={categorias.length} />
@@ -177,7 +180,7 @@ export default function ArmaTuPc() {
         {/* ===== CONTENIDO ===== */}
         <main className="atp__contenido">
           <header className="atp__cat-header">
-            <h2>Elegí tu {categoriaActiva?.nombre}</h2>
+            <h2>{categoriaActiva ? `Elegí tu ${categoriaActiva.nombre}` : 'Todavía no hay categorías disponibles'}</h2>
           </header>
 
           {meta.descripcion && (
@@ -210,7 +213,9 @@ export default function ArmaTuPc() {
           )}
 
           {/* Grilla de productos */}
-          {loadingProds ? (
+          {error ? (
+            <p role="alert" className="atp__estado atp__estado--error">{error}</p>
+          ) : loadingProds ? (
             <p className="atp__estado">Cargando productos...</p>
           ) : productosMostrados.length === 0 ? (
             <p className="atp__estado">
@@ -311,7 +316,6 @@ export default function ArmaTuPc() {
           )}
         </main>
 
-        <CompatibilidadAlert products={[...new Map(Object.values(seleccion).filter(Boolean).map(product => [product.id, product])).values()]} />
         {/* ===== RESUMEN ===== */}
         <ResumenBuild
           categorias={categorias}
@@ -320,6 +324,7 @@ export default function ArmaTuPc() {
           onQuitar={handleQuitar}
           onAgregarAlCarrito={handleAgregarAlCarrito}
         />
+        <CompatibilidadAlert products={[...new Map(Object.values(seleccion).filter(Boolean).map(product => [product.id, product])).values()]} />
       </div>
     </section>
   );

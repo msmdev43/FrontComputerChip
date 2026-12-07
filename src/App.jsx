@@ -42,7 +42,7 @@ function App() {
                 <BenefitsBanner />
                 <Navbar />
                 <div className="main-content">
-                  <div className="content-wrapper">
+                  <div className="content-wrapper" tabIndex={-1}>
                     <Routes>
                       <Route path="/" element={<Home />} />
                       <Route path="/productos" element={<Productos />} />

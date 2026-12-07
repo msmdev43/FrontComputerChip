@@ -18,11 +18,10 @@ export default function CategoriaSelector({
       title={categoria.nombre}
       aria-pressed={activa}
     >
-      <img
-        src={categoria.iconoGrande}
-        alt={categoria.nombre}
-        className="cat-icon-btn__img"
-      />
+      {categoria.iconoGrande
+        ? <img src={categoria.iconoGrande} alt="" className="cat-icon-btn__img" />
+        : <span className="cat-icon-btn__symbol" aria-hidden="true">{categoria.icono}</span>}
+      <span className="cat-icon-btn__name">{categoria.nombre}</span>
       {completada && (
         <span className="cat-icon-btn__check" aria-hidden>✓</span>
       )}

@@ -1,25 +1,25 @@
-/* =========================================
-   Variables para el Tema Oscuro Moderno
-   ========================================= */
-:root {
-  --bg-page: #121212;          /* Fondo general */
-  --bg-card: #1e1e24;          /* Fondo de las tarjetas */
-  --bg-input: #141418;         /* Fondo de los inputs */
-  --border-color: #33333d;     /* Bordes sutiles */
-  --text-main: #f3f4f6;        /* Texto principal */
-  --text-muted: #9ca3af;       /* Texto secundario */
-  --primary: #7c3aed;          /* Tu violeta */
-  --primary-hover: #6d28d9;
-  --danger: #ef4444;
-  --success: #10b981;
+.account-page, .orders-page, .favorites-page {
+  --bg-card: #fff;
+  --bg-input: var(--bg);
+  --border-color: var(--border);
+  --text-main: var(--text-h);
+  --text-muted: var(--text);
+  --primary: #6632b1;
+  --primary-hover: #542794;
+  --danger: #aa2440;
+  --success: #167047;
   --radius-lg: 16px;
   --radius-md: 8px;
 }
-
-/* =========================================
-   Layout General
-   ========================================= */
+[data-theme="dark"] :is(.account-page, .orders-page, .favorites-page) {
+  --bg-card: var(--code-bg);
+  --primary: #7741c0;
+  --primary-hover: #6835ad;
+  --danger: #ffa1af;
+  --success: #81dfb2;
+}
 .account-page {
+  width: 100%;
   max-width: 1100px;
   margin: 3rem auto;
   padding: 0 1.5rem;
@@ -27,9 +27,9 @@
   font-family: 'Inter', system-ui, sans-serif;
 }
 
-.account-grid {
+.account-page .account-grid {
   display: grid;
-  grid-template-columns: 320px 1fr;
+  grid-template-columns: minmax(220px, 280px) minmax(0, 1fr);
   gap: 2rem;
   align-items: start;
 }
@@ -37,20 +37,20 @@
 /* =========================================
    Panel Izquierdo (Sidebar)
    ========================================= */
-.account-sidebar {
+.account-page .account-sidebar {
   background: var(--bg-card);
   padding: 2.5rem 2rem;
   border-radius: var(--radius-lg);
   border: 1px solid var(--border-color);
   text-align: center;
-  box-shadow: 0 10px 30px -10px rgba(0,0,0,0.5);
+  box-shadow: var(--shadow);
 }
 
-.avatar-wrapper {
+.account-page .avatar-wrapper {
   margin-bottom: 1.5rem;
 }
 
-.account-avatar {
+.account-page .account-avatar {
   width: 90px;
   height: 90px;
   background: linear-gradient(135deg, var(--primary), #a78bfa);
@@ -65,19 +65,19 @@
   box-shadow: 0 8px 20px -5px rgba(124, 58, 237, 0.4);
 }
 
-.account-sidebar h2 {
+.account-page .account-sidebar h2 {
   font-size: 1.4rem;
   margin: 0 0 0.5rem;
   color: var(--text-main);
 }
 
-.account-email {
+.account-page .account-email {
   color: var(--text-muted);
   font-size: 0.95rem;
   margin-bottom: 2rem;
 }
 
-.sidebar-actions {
+.account-page .sidebar-actions {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
@@ -86,24 +86,24 @@
 /* =========================================
    Panel Derecho (Formulario)
    ========================================= */
-.account-main {
+.account-page .account-main {
   background: var(--bg-card);
   padding: 2.5rem;
   border-radius: var(--radius-lg);
   border: 1px solid var(--border-color);
-  box-shadow: 0 10px 30px -10px rgba(0,0,0,0.5);
+  box-shadow: var(--shadow);
 }
 
-.main-header {
+.account-page .main-header {
   margin-bottom: 2rem;
 }
 
-.main-header h2 {
+.account-page .main-header h2 {
   font-size: 1.6rem;
   margin: 0 0 0.5rem;
 }
 
-.main-header p {
+.account-page .main-header p {
   color: var(--text-muted);
   margin: 0;
   font-size: 0.95rem;
@@ -112,19 +112,19 @@
 /* =========================================
    Estilos del Formulario
    ========================================= */
-.form-section {
+.account-page .form-section {
   margin-bottom: 2rem;
   padding-bottom: 2rem;
   border-bottom: 1px solid var(--border-color);
 }
 
-.form-section:last-of-type {
+.account-page .form-section:last-of-type {
   border-bottom: none;
   margin-bottom: 0;
   padding-bottom: 0;
 }
 
-.section-title {
+.account-page .section-title {
   font-size: 1.1rem;
   color: var(--text-muted);
   margin-bottom: 1.5rem;
@@ -133,26 +133,29 @@
   letter-spacing: 0.05em;
 }
 
-.form-row {
+.account-page .form-row {
   display: flex;
   gap: 1.5rem;
   margin-bottom: 1.5rem;
 }
 
-.form-group {
+.account-page .form-group {
   flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
 }
 
-.form-group label {
+.account-page .form-group label {
   font-size: 0.85rem;
   font-weight: 600;
   margin-bottom: 0.5rem;
   color: var(--text-main);
 }
 
-.form-group input {
+.account-page .form-group input {
+  width: 100%;
+  min-width: 0;
   padding: 0.8rem 1rem;
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
@@ -162,20 +165,20 @@
   color: var(--text-main);
 }
 
-.form-group input:focus {
+.account-page .form-group input:focus {
   outline: none;
   border-color: var(--primary);
   box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.2);
 }
 
-.input-disabled {
-  background: #1a1a20 !important;
-  color: #6b7280 !important;
+.account-page .form-group input:disabled {
+  background: var(--code-bg);
+  color: var(--text-muted);
   cursor: not-allowed;
-  border-style: dashed !important;
+  border-style: dashed;
 }
 
-.help-text {
+.account-page .help-text {
   font-size: 0.75rem;
   color: var(--text-muted);
   margin-top: 0.4rem;
@@ -184,7 +187,7 @@
 /* =========================================
    Botones (Sutiles y Modernos)
    ========================================= */
-.btn {
+.account-page .btn {
   padding: 0.8rem 1.5rem;
   border-radius: var(--radius-md);
   font-size: 0.95rem;
@@ -197,47 +200,47 @@
   display: inline-block;
 }
 
-.btn-primary {
+.account-page .btn-primary {
   background: var(--primary);
   color: #fff;
   width: 100%;
   max-width: 200px;
 }
 
-.btn-primary:hover:not(:disabled) {
+.account-page .btn-primary:hover:not(:disabled) {
   background: var(--primary-hover);
   transform: translateY(-2px);
   box-shadow: 0 4px 12px rgba(124, 58, 237, 0.3);
 }
 
-.btn-primary:disabled {
+.account-page .btn-primary:disabled {
   opacity: 0.6;
   cursor: not-allowed;
 }
 
-.btn-outline {
+.account-page .btn-outline {
   background: transparent;
   color: var(--text-main);
   border-color: var(--border-color);
 }
 
-.btn-outline:hover {
-  background: #2a2a35;
-  border-color: #4a4a55;
+.account-page .btn-outline:hover {
+  background: var(--code-bg);
+  border-color: var(--text-muted);
 }
 
-.btn-outline-danger {
+.account-page .btn-outline-danger {
   background: transparent;
   color: var(--danger);
   border-color: rgba(239, 68, 68, 0.3);
 }
 
-.btn-outline-danger:hover {
+.account-page .btn-outline-danger:hover {
   background: rgba(239, 68, 68, 0.1);
   border-color: var(--danger);
 }
 
-.form-actions {
+.account-page .form-actions {
   display: flex;
   justify-content: flex-end;
   margin-top: 2rem;
@@ -246,7 +249,7 @@
 /* =========================================
    Alertas
    ========================================= */
-.alert {
+.account-page .alert {
   padding: 1rem 1.25rem;
   border-radius: var(--radius-md);
   margin-bottom: 1.5rem;
@@ -254,15 +257,15 @@
   font-weight: 500;
 }
 
-.alert-error {
+.account-page .alert-error {
   background: rgba(239, 68, 68, 0.1);
-  color: #fca5a5;
+  color: var(--danger);
   border: 1px solid rgba(239, 68, 68, 0.2);
 }
 
-.alert-success {
+.account-page .alert-success {
   background: rgba(16, 185, 129, 0.1);
-  color: #6ee7b7;
+  color: var(--success);
   border: 1px solid rgba(16, 185, 129, 0.2);
 }
 
@@ -270,25 +273,33 @@
    Responsive (Móvil)
    ========================================= */
 @media (max-width: 850px) {
-  .account-grid {
-    grid-template-columns: 1fr;
+  .account-page .account-grid {
+    grid-template-columns: minmax(0, 1fr);
   }
   
-  .account-sidebar {
+  .account-page .account-sidebar {
     padding: 2rem;
   }
 
-  .form-row {
+  .account-page .form-row {
     flex-direction: column;
     gap: 1rem;
     margin-bottom: 0;
   }
   
-  .form-group {
+  .account-page .form-group {
     margin-bottom: 1rem;
   }
   
-  .btn-primary {
+  .account-page .btn-primary {
     max-width: 100%;
   }
+}
+.account-page .account-email { overflow-wrap: anywhere; }
+.account-page .account-main { text-align: start; }
+.account-page .form-group input::placeholder { color: var(--text-muted); }
+@media (max-width: 600px) {
+  .account-page { padding: 0 .5rem; margin: 1.5rem auto; }
+  .account-page .account-grid { gap: 1rem; }
+  .account-page .account-main, .account-page .account-sidebar { padding: 1.15rem; }
 }

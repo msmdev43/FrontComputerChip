@@ -1,371 +1,63 @@
-/* C:\xampp\htdocs\FrontComputerChip\src\styles\components\ProductCard.css */
-
-/* ============================================ */
-/* 🎯 TARJETA PRINCIPAL */
-/* ============================================ */
 .pc-card {
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  overflow: hidden;
-  transition: all 0.3s ease;
+  --pc-link: #633694;
   position: relative;
   display: flex;
   flex-direction: column;
-  height: 100%;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
-  cursor: default;
+  min-width: 0;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--bg);
+  color: var(--text-h);
+  text-align: left;
+  transition: border-color .18s, box-shadow .18s;
 }
-
-.pc-card.pc-clickable {
-  cursor: pointer;
-}
-
-.pc-card.pc-clickable:hover {
-  transform: translateY(-6px);
-  box-shadow: 0 12px 30px rgba(0,0,0,0.1);
-  border-color: var(--accent);
-}
-
-[data-theme="dark"] .pc-card.pc-clickable:hover {
-  box-shadow: 0 12px 30px rgba(0,0,0,0.4);
-}
-
-.pc-card.pc-clickable:active {
-  transform: translateY(-2px) scale(0.98);
-  transition-duration: 0.05s;
-}
-
-/* ============================================ */
-/* 🎯 BADGES */
-/* ============================================ */
-.pc-savings-badge {
-  position: absolute;
-  top: 12px;
-  left: 12px;
-  background: #dc2626;
-  color: #fff;
-  font-size: 0.7rem;
-  font-weight: 700;
-  padding: 4px 10px;
-  border-radius: 6px;
-  z-index: 3;
-  pointer-events: none;
-  box-shadow: 0 2px 8px rgba(220, 38, 38, 0.3);
-}
-
-.pc-discount-badge {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  background: #16a34a;
-  color: #fff;
-  font-size: 0.8rem;
-  font-weight: 700;
-  padding: 4px 10px;
-  border-radius: 6px;
-  z-index: 3;
-  pointer-events: none;
-  box-shadow: 0 2px 8px rgba(22, 163, 74, 0.3);
-}
-
-.pc-out-of-stock-badge {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  background: #6b7280;
-  color: #fff;
-  font-size: 0.7rem;
-  font-weight: 700;
-  padding: 4px 10px;
-  border-radius: 6px;
-  z-index: 3;
-  pointer-events: none;
-}
-
-/* ============================================ */
-/* 🎯 IMAGEN */
-/* ============================================ */
+[data-theme="dark"] .pc-card { --pc-link: #d3a4ff; }
+.pc-card:hover, .pc-card:focus-within { border-color: var(--pc-link); box-shadow: var(--shadow); }
+.pc-card:has(.pc-name a:focus-visible) { outline: 3px solid var(--pc-link); outline-offset: 2px; }
 .pc-image-container {
   position: relative;
-  padding-top: 75%;
-  background: var(--code-bg);
-  overflow: hidden;
-}
-
-.pc-image {
-  position: absolute;
-  top: 0;
-  left: 0;
   width: 100%;
-  height: 100%;
-  object-fit: contain;
-  padding: 16px;
-  opacity: 0;
-  transition: opacity 0.3s ease;
-}
-
-.pc-image.pc-loaded {
-  opacity: 1;
-}
-
-.pc-image-skeleton {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
+  aspect-ratio: 16 / 10;
+  max-height: 185px;
   background: var(--code-bg);
 }
-
-.pc-skeleton-shimmer {
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(
-    90deg,
-    var(--code-bg) 25%,
-    var(--border) 50%,
-    var(--code-bg) 75%
-  );
-  background-size: 200% 100%;
-  animation: pc-shimmer 1.5s infinite;
+.pc-image { display: block; width: 100%; height: 100%; padding: 10px; object-fit: contain; }
+.pc-image.pc-loading { opacity: 0; }
+.pc-image-skeleton, .pc-image-unavailable { position: absolute; inset: 0; }
+.pc-skeleton-shimmer { height: 100%; background: linear-gradient(110deg, var(--code-bg) 25%, var(--border), var(--code-bg) 75%); }
+.pc-image-unavailable { display: grid; place-items: center; color: var(--text); font-size: .8rem; }
+.pc-favorite-wrapper { position: absolute; bottom: 8px; right: 8px; z-index: 2; display: flex; }
+.pc-discount-badge {
+  position: absolute; top: 10px; left: 10px;
+  border-radius: 7px; padding: 4px 8px;
+  background: #127344; color: white; font-size: .76rem; line-height: 1.25; font-weight: 700;
 }
-
-@keyframes pc-shimmer {
-  0% { background-position: -200% 0; }
-  100% { background-position: 200% 0; }
+.pc-info { flex: 1; display: flex; flex-direction: column; align-items: stretch; gap: 5px; padding: 12px 14px; }
+.pc-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; line-height: 1.3; }
+.pc-brand { color: var(--text); font-weight: 650; text-transform: uppercase; font-size: .66rem; letter-spacing: .04em; }
+.pc-category-tag { color: var(--text); padding-inline-start: 8px; border-inline-start: 1px solid var(--border); font-size: .7rem; }
+.pc-name { margin: 0; font-size: .95rem; font-weight: 650; line-height: 1.28; }
+.pc-name a {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+  overflow: hidden; overflow-wrap: anywhere; text-decoration: none; color: inherit;
 }
-
-.pc-out-of-stock-overlay {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  background: rgba(0,0,0,0.75);
-  color: #fff;
-  padding: 8px 20px;
-  border-radius: 8px;
-  font-weight: 700;
-  font-size: 1rem;
-  z-index: 2;
-  pointer-events: none;
+.pc-name a::after { content: ''; position: absolute; inset: 0; z-index: 1; }
+.pc-prices { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 8px; margin-top: 3px; line-height: 1.22; }
+.pc-discounted-price { font-size: clamp(1rem, 2vw, 1.22rem); font-weight: 750; }
+.pc-original-price { color: var(--text); font-size: .76rem; }
+.pc-savings-text { color: var(--pc-link); font-size: .72rem; line-height: 1.25; }
+.pc-footer {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+  gap: 4px 8px; margin-top: auto; padding-top: 8px;
+  font-size: .72rem; line-height: 1.35;
 }
-
-/* ============================================ */
-/* 🎯 INFORMACIÓN - MEJORADO */
-/* ============================================ */
-.pc-info {
-  padding: 16px;
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-}
-
-/* 🔥 MARCA - Legible en modo claro */
-.pc-brand {
-  font-size: 0.8rem;
-  color: #6b6b7a;
-  opacity: 0.8;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  margin-bottom: 4px;
-  pointer-events: none;
-  font-weight: 500;
-  text-align: center;
-}
-
-[data-theme="dark"] .pc-brand {
-  color: #9ca3af;
-  opacity: 0.7;
-}
-
-/* 🔥 NOMBRE - Legible en modo claro */
-.pc-name {
-  font-size: 0.95rem;
-  font-weight: 600;
-  color: #1a1a2e;
-  margin: 0 0 8px 0;
-  line-height: 1.3;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  line-camp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  min-height: 2.6em;
-  pointer-events: none;
-  text-align: center;
-}
-
-[data-theme="dark"] .pc-name {
-  color: #f3f4f6;
-}
-
-/* ============================================ */
-/* 🎯 CATEGORÍAS - CENTRADO */
-/* ============================================ */
-.pc-categories {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
-  margin-bottom: 10px;
-  pointer-events: none;
-  justify-content: center;
-}
-
-.pc-category-tag {
-  font-size: 0.65rem;
-  padding: 2px 8px;
-  border-radius: 12px;
-  background: var(--accent-bg);
-  color: var(--accent);
-  border: 1px solid var(--accent-border);
-  font-weight: 500;
-}
-
-.pc-free-shipping {
-  font-size: 0.65rem;
-  padding: 2px 8px;
-  border-radius: 12px;
-  background: #dcfce7;
-  color: #16a34a;
-  border: 1px solid #86efac;
-  font-weight: 500;
-}
-
-[data-theme="dark"] .pc-free-shipping {
-  background: #14532d;
-  color: #86efac;
-  border-color: #22c55e;
-}
-
-/* ============================================ */
-/* 🎯 PRECIOS - CENTRADO */
-/* ============================================ */
-.pc-prices {
-  display: flex;
-  align-items: baseline;
-  justify-content: center;
-  gap: 10px;
-  margin-bottom: 14px;
-  flex-wrap: wrap;
-  pointer-events: none;
-}
-
-.pc-original-price {
-  text-decoration: line-through;
-  color: var(--text);
-  opacity: 0.5;
-  font-size: 0.9rem;
-}
-
-.pc-discounted-price {
-  font-size: 1.3rem;
-  font-weight: 700;
-  color: var(--text-h);
-}
-
-/* Con oferta - precio en rojo */
-.pc-card .pc-original-price + .pc-discounted-price {
-  color: #dc2626;
-}
-
-[data-theme="dark"] .pc-card .pc-original-price + .pc-discounted-price {
-  color: #ef4444;
-}
-
-/* Sin oferta - precio oscuro en modo claro */
-.pc-card .pc-discounted-price:only-child {
-  color: #1a1a2e;
-}
-
-[data-theme="dark"] .pc-card .pc-discounted-price:only-child {
-  color: #f3f4f6;
-}
-
-/* ============================================ */
-/* 🎯 HINT "VER DETALLES" - CENTRADO */
-/* ============================================ */
-.pc-hint {
-  margin-top: auto;
-  padding-top: 8px;
-  border-top: 1px solid var(--border);
-  text-align: center;
-  font-size: 0.8rem;
-  color: var(--accent);
-  font-weight: 500;
-  opacity: 0.5;
-  transition: all 0.3s ease;
-  pointer-events: none;
-}
-
-.pc-card.pc-clickable:hover .pc-hint {
-  opacity: 1;
-}
-
-.pc-hint span {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  transition: transform 0.3s ease;
-}
-
-.pc-card.pc-clickable:hover .pc-hint span {
-  transform: translateX(4px);
-}
-
-/* ============================================ */
-/* 🎯 RESPONSIVE */
-/* ============================================ */
-@media (max-width: 768px) {
-  .pc-name {
-    font-size: 0.85rem;
-  }
-  
-  .pc-discounted-price {
-    font-size: 1.1rem;
-  }
-  
-  .pc-hint {
-    font-size: 0.7rem;
-  }
-}
-
+.pc-stock { color: var(--text); }
+.pc-stock--available::before { content: ''; display: inline-block; width: 6px; height: 6px; margin-right: 5px; border-radius: 50%; background: #279566; vertical-align: middle; }
+.pc-hint { color: var(--pc-link); font-weight: 650; }
 @media (max-width: 480px) {
-  .pc-info {
-    padding: 12px;
-  }
-  
-  .pc-hint {
-    font-size: 0.65rem;
-  }
+  .pc-info { padding: 10px; }
+  .pc-favorite-wrapper { bottom: 4px; right: 4px; }
+  .pc-name { font-size: .9rem; }
 }
-
-/* ============================================ */
-/* 🎯 BOTÓN DE FAVORITOS EN LA TARJETA */
-/* ============================================ */
-.pc-favorite-wrapper {
-  position: absolute;
-  bottom: 12px;
-  right: 12px;
-  z-index: 4; 
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-
-/* Tarjetas accesibles con enlace nativo y contenido alineado. */
-a.pc-card { display: flex; flex-direction: column; min-width: 0; height: 100%; text-decoration: none; color: var(--text-h); border: 1px solid var(--border); border-radius: 14px; background: var(--bg); overflow: hidden; position: relative; }
-a.pc-card:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
-.pc-card .pc-name { color: var(--text-h); overflow-wrap: anywhere; }
-.pc-card .pc-brand { color: var(--text); }
-.pc-card .pc-discounted-price:only-child { color: var(--text-h); }
-.pc-card .pc-prices { margin-top: auto; margin-bottom: 6px; }
-.pc-card .pc-hint { opacity: 1; margin-top: 12px; padding-top: 12px; }
-.pc-savings-text { text-align: center; font-size: .7rem; color: var(--accent); margin-bottom: 6px; }
-.pc-stock { text-align: center; font-size: .7rem; color: var(--text); }
-.pc-stock--available { color: var(--text-h); }
-.pc-stock--available::before { content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #28a66b; margin-right: 6px; vertical-align: middle; }
-.pc-image-unavailable { position: absolute; inset: 0; display: grid; place-items: center; padding: 12px; color: var(--text); font-size: .8rem; text-align: center; }
-@media (max-width: 480px) { .pc-discount-badge { top: 8px; right: 8px; padding: 3px 6px; font-size: .65rem; } .pc-card .pc-info { padding: 10px; } }
-@media (prefers-reduced-motion: reduce) { .pc-skeleton-shimmer { animation: none; } }

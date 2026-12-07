@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
+import ShopDialog from '../components/ShopDialog';
 import { FaArrowLeft } from 'react-icons/fa';
 import { useCustomer } from '../context/CustomerContext';
 import { customerOrdersService } from '../services/customerOrdersService';
@@ -9,12 +10,71 @@ import { formatPrice } from '../config/currency';
 import { orderStatus } from '../utils/orderUtils';
 import '../styles/Checkout.css';
 
+function OrderDetails({ order, onDismiss }) {
+  const [detail, setDetail] = useState(null);
+  const [error, setError] = useState('');
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+    customerOrdersService.detail(order.id)
+      .then(data => { if (active) setDetail(data); })
+      .catch(err => {
+        if (active) setError(apiError(err, 'No pudimos consultar el detalle del pedido.'));
+      });
+    return () => { active = false; };
+  }, [order.id, attempt]);
+
+  return (
+    <ShopDialog title={`Detalle del pedido ${order.numero || `#${order.id}`}`} onDismiss={onDismiss}>
+      {!detail && !error && <p role="status">Cargando detalle…</p>}
+      {error && <div role="alert" className="orders-error">
+        {error}
+        <button type="button" onClick={() => { setError(''); setAttempt(value => value + 1); }}>Reintentar</button>
+      </div>}
+      {detail && <>
+        {!detail.items?.length && (
+          <p className="order-info-label" style={{ margin: '1rem 0' }}>
+            El detalle de productos no está disponible. Conservá tu número de pedido para consultar al negocio.
+          </p>
+        )}
+
+        <div className="order-items-list">
+          {detail.items?.map((item, index) => (
+            <div className="order-item-row" key={index}>
+              {item.productoImagen && <img src={item.productoImagen} alt="" className="order-item-img" />}
+              <div className="order-item-info">
+                <p>{item.nombre || item.productoNombre || 'Producto'}</p>
+                <small>Cantidad: {item.cantidad}</small>
+              </div>
+              <strong>{formatPrice(item.subtotal)}</strong>
+            </div>
+          ))}
+        </div>
+
+        <hr className="order-divider" />
+        
+        <div className="order-detail-info">
+          <p><strong>Pedido:</strong> {orderStatus(detail.estadoPedido || detail.estado)}</p>
+          <p><strong>Pago:</strong> {orderStatus(detail.estadoPago || 'Información no disponible')}</p>
+          <p><strong>Método de pago:</strong> {detail.metodoPago || 'A coordinar'}</p>
+          <p><strong>Entrega:</strong> {detail.entrega?.direccion || detail.direccionEnvio || 'Información no disponible'} {detail.entrega?.ciudad || ''}</p>
+          {typeof detail.zonaEnvio === 'string' && detail.zonaEnvio && <p><strong>Zona:</strong> {detail.zonaEnvio}</p>}
+        </div>
+
+        <p className="order-detail-total">Total: <strong>{formatPrice(detail.total)}</strong></p>
+        {detail.mensaje && <p className="order-info-label">{detail.mensaje}</p>}
+      </>}
+    </ShopDialog>
+  );
+}
+
 export default function MyOrders() {
   const { user, isAuthenticated } = useCustomer();
-  const [orders, setOrders] = useState([]), [detail, setDetail] = useState(null);
-  const [loading, setLoading] = useState(featureFlags.customerOrders), [detailLoading, setDetailLoading] = useState(false);
+  const [orders, setOrders] = useState([]);
+  const [selectedOrder, setSelectedOrder] = useState(null);
+  const [loading, setLoading] = useState(featureFlags.customerOrders);
   const [error, setError] = useState(''), [attempt, setAttempt] = useState(0);
-  const request = useRef(0);
 
   useEffect(() => {
     let active = true;
@@ -23,15 +83,8 @@ export default function MyOrders() {
       if (!Array.isArray(data)) throw new Error('Formato inválido');
       if (active) setOrders(data);
     }).catch(err => { if (active) setError(apiError(err, 'No pudimos cargar tus pedidos. Intentá nuevamente.')); }).finally(() => { if (active) setLoading(false); });
-    return () => { active = false; request.current += 1; };
+    return () => { active = false; };
   }, [isAuthenticated, user?.id, attempt]);
-
-  const open = async id => {
-    const current = ++request.current; setDetailLoading(true); setError(''); setDetail(null);
-    try { const data = await customerOrdersService.detail(id); if (current === request.current) setDetail(data); }
-    catch (err) { if (current === request.current) setError(apiError(err, 'No pudimos consultar el detalle del pedido.')); }
-    finally { if (current === request.current) setDetailLoading(false); }
-  };
 
   const getStatusClass = (status) => {
     if (!status) return '';
@@ -134,7 +187,7 @@ export default function MyOrders() {
 
                   <div className="order-footer">
                     <span className="order-total">{formatPrice(order.total)}</span>
-                    <button className="btn-view-detail" disabled={detailLoading} onClick={() => open(order.id)}>
+                    <button className="btn-view-detail" type="button" aria-haspopup="dialog" onClick={() => setSelectedOrder(order)}>
                       Ver detalle
                     </button>
                   </div>
@@ -144,51 +197,7 @@ export default function MyOrders() {
             </div>
           )}
 
-          {/* DETALLE DEL PEDIDO */}
-          <div aria-live="polite">
-            {detailLoading && <p role="status" className="orders-loader">Cargando detalle…</p>}
-            
-            {detail && (
-              <article className="order-detail-card">
-                <div className="order-card-header">
-                  <h2>Detalle {detail.numero || `#${detail.id}`}</h2>
-                  <button className="btn-close-detail" onClick={() => setDetail(null)}>Cerrar</button>
-                </div>
-                
-                {!detail.items?.length && (
-                  <p className="order-info-label" style={{ margin: '1rem 0' }}>
-                    El detalle de productos no está disponible. Conservá tu número de pedido para consultar al negocio.
-                  </p>
-                )}
-
-                <div className="order-items-list">
-                  {detail.items?.map((item, index) => (
-                    <div className="order-item-row" key={index}>
-                      {item.productoImagen && <img src={item.productoImagen} alt="" className="order-item-img" />}
-                      <div className="order-item-info">
-                        <p>{item.nombre || item.productoNombre || 'Producto'}</p>
-                        <small>Cantidad: {item.cantidad}</small>
-                      </div>
-                      <strong>{formatPrice(item.subtotal)}</strong>
-                    </div>
-                  ))}
-                </div>
-
-                <hr className="order-divider" />
-                
-                <div className="order-detail-info">
-                  <p><strong>Pedido:</strong> {orderStatus(detail.estadoPedido || detail.estado)}</p>
-                  <p><strong>Pago:</strong> {orderStatus(detail.estadoPago || 'Información no disponible')}</p>
-                  <p><strong>Método de pago:</strong> {detail.metodoPago || 'A coordinar'}</p>
-                  <p><strong>Entrega:</strong> {detail.entrega?.direccion || detail.direccionEnvio || 'Información no disponible'} {detail.entrega?.ciudad || ''}</p>
-                  {typeof detail.zonaEnvio === 'string' && detail.zonaEnvio && <p><strong>Zona:</strong> {detail.zonaEnvio}</p>}
-                </div>
-
-                <p className="order-detail-total">Total: <strong>{formatPrice(detail.total)}</strong></p>
-                {detail.mensaje && <p className="order-info-label">{detail.mensaje}</p>}
-              </article>
-            )}
-          </div>
+          {selectedOrder && <OrderDetails key={selectedOrder.id} order={selectedOrder} onDismiss={() => setSelectedOrder(null)} />}
         </>
       )}
     </section>

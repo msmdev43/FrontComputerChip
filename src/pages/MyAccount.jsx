@@ -47,7 +47,7 @@ export default function MyAccount() {
       .finally(() => { if (active) setLoading(false); });
 
     return () => { active = false; };
-  }, [isAuthenticated, attempt]);
+  }, [isAuthenticated, user?.id, attempt]);
 
   if (!isAuthenticated) return <Navigate to="/login" replace />;
 
@@ -72,7 +72,7 @@ export default function MyAccount() {
       
       setSuccessMsg('¡Perfil actualizado con éxito!');
       setProfile({ ...profile, ...formData });
-    } catch (err) {
+    } catch {
       setError('No se pudo guardar. Por favor, intenta nuevamente.');
     } finally {
       setIsSaving(false);
@@ -83,6 +83,13 @@ export default function MyAccount() {
     <section className="account-page">
       {loading ? (
         <div className="account-loader"><p>Cargando tu perfil…</p></div>
+      ) : error && !profile ? (
+        <div role="alert" className="alert alert-error">
+          <p>{error}</p>
+          <button type="button" className="btn btn-outline" onClick={() => {
+            setError(''); setLoading(true); setAttempt(value => value + 1);
+          }}>Reintentar</button>
+        </div>
       ) : (
         <div className="account-grid">
           
@@ -119,25 +126,25 @@ export default function MyAccount() {
               <p>Actualizá tu información de contacto y envío.</p>
             </div>
             
-            {error && <div className="alert alert-error">{error}</div>}
-            {successMsg && <div className="alert alert-success">{successMsg}</div>}
+            {error && <div role="alert" className="alert alert-error">{error}</div>}
+            {successMsg && <div role="status" className="alert alert-success">{successMsg}</div>}
 
             <form onSubmit={handleSubmit} className="account-form">
               <div className="form-section">
                 <div className="form-row">
                   <div className="form-group">
-                    <label>Nombre Completo</label>
-                    <input type="text" name="nombreCompleto" value={formData.nombreCompleto} onChange={handleChange} required />
+                    <label htmlFor="perfil-nombreCompleto">Nombre Completo</label>
+                    <input id="perfil-nombreCompleto" type="text" name="nombreCompleto" value={formData.nombreCompleto} onChange={handleChange} required />
                   </div>
                   <div className="form-group">
-                    <label>Celular</label>
-                    <input type="tel" name="celular" value={formData.celular} onChange={handleChange} placeholder="Ej: +54 9 11..." />
+                    <label htmlFor="perfil-celular">Celular</label>
+                    <input id="perfil-celular" type="tel" name="celular" value={formData.celular} onChange={handleChange} placeholder="Ej: +54 9 11..." />
                   </div>
                 </div>
                 
                 <div className="form-group">
-                  <label>Correo Electrónico</label>
-                  <input type="email" value={profile?.email || ''} disabled className="input-disabled" />
+                  <label htmlFor="perfil-email">Correo Electrónico</label>
+                  <input id="perfil-email" type="email" value={profile?.email || ''} disabled className="input-disabled" />
                   <small className="help-text">El correo no se puede modificar por seguridad.</small>
                 </div>
               </div>
@@ -147,27 +154,27 @@ export default function MyAccount() {
                 
                 <div className="form-row">
                   <div className="form-group">
-                    <label>País</label>
-                    <input type="text" name="pais" value={formData.pais} onChange={handleChange} placeholder="Ej: Argentina" />
+                    <label htmlFor="perfil-pais">País</label>
+                    <input id="perfil-pais" type="text" name="pais" value={formData.pais} onChange={handleChange} placeholder="Ej: Argentina" />
                   </div>
                   <div className="form-group">
-                    <label>Provincia</label>
-                    <input type="text" name="provincia" value={formData.provincia} onChange={handleChange} placeholder="Ej: Buenos Aires" />
+                    <label htmlFor="perfil-provincia">Provincia</label>
+                    <input id="perfil-provincia" type="text" name="provincia" value={formData.provincia} onChange={handleChange} placeholder="Ej: Buenos Aires" />
                   </div>
                 </div>
 
                 <div className="form-row">
                   <div className="form-group">
-                    <label>Ciudad</label>
-                    <input type="text" name="ciudad" value={formData.ciudad} onChange={handleChange} placeholder="Ej: CABA" />
+                    <label htmlFor="perfil-ciudad">Ciudad</label>
+                    <input id="perfil-ciudad" type="text" name="ciudad" value={formData.ciudad} onChange={handleChange} placeholder="Ej: CABA" />
                   </div>
                   <div className="form-group" style={{ flex: 2 }}>
-                    <label>Calle</label>
-                    <input type="text" name="calle" value={formData.calle} onChange={handleChange} placeholder="Ej: Av. Corrientes" />
+                    <label htmlFor="perfil-calle">Calle</label>
+                    <input id="perfil-calle" type="text" name="calle" value={formData.calle} onChange={handleChange} placeholder="Ej: Av. Corrientes" />
                   </div>
                   <div className="form-group" style={{ flex: 1 }}>
-                    <label>Número</label>
-                    <input type="text" name="numero" value={formData.numero} onChange={handleChange} placeholder="Ej: 1234" />
+                    <label htmlFor="perfil-numero">Número</label>
+                    <input id="perfil-numero" type="text" name="numero" value={formData.numero} onChange={handleChange} placeholder="Ej: 1234" />
                   </div>
                 </div>
               </div>

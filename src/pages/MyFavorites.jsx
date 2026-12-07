@@ -7,7 +7,7 @@ import ProductCard from '../components/ProductCard';
 import '../styles/MyFavorites.css'; 
 
 export default function MyFavorites() {
-  const { isAuthenticated } = useCustomer();
+  const { isAuthenticated, user } = useCustomer();
   const [favorites, setFavorites] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -15,11 +15,13 @@ export default function MyFavorites() {
   useEffect(() => {
     if (!isAuthenticated) return;
 
+    let active = true;
     usuarioService.getFavoritos()
-      .then(data => setFavorites(data))
-      .catch(() => setError('No pudimos cargar tus favoritos. Intenta de nuevo.'))
-      .finally(() => setLoading(false));
-  }, [isAuthenticated]);
+      .then(data => { if (active) setFavorites(data); })
+      .catch(() => { if (active) setError('No pudimos cargar tus favoritos. Intentá de nuevo.'); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [isAuthenticated, user?.id]);
 
   if (!isAuthenticated) return <Navigate to="/login" replace />;
 
@@ -44,14 +46,16 @@ export default function MyFavorites() {
         <div className="favorites-empty">
           <h2>Aún no tienes favoritos</h2>
           <p>Haz clic en el corazón de los productos que te gusten para guardarlos aquí.</p>
-          <Link to="/" className="btn-explore">Explorar productos</Link>
+          <Link to="/productos" className="btn-explore">Explorar productos</Link>
         </div>
       )}
 
       {!loading && !error && favorites.length > 0 && (
         <div className="favorites-grid">
           {favorites.map(producto => (
-            <ProductCard key={producto.id} product={producto} />
+            <ProductCard key={producto.id} product={producto} knownFavorite onFavoriteChange={(id, favorite) => {
+              if (!favorite) setFavorites(current => current.filter(item => item.id !== id));
+            }} />
           ))}
         </div>
       )}

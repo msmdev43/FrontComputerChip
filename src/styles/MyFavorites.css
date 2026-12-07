@@ -29,7 +29,7 @@
 }
 
 /* Botón de la flecha */
-.btn-back-circle {
+.favorites-page .btn-back-circle {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -44,7 +44,7 @@
   transition: all 0.2s ease;
 }
 
-.btn-back-circle:hover {
+.favorites-page .btn-back-circle:hover {
   background: var(--primary, #7c3aed);
   color: white;
   border-color: var(--primary);

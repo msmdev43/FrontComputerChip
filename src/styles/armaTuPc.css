@@ -69,6 +69,7 @@
    ========================================================= */
 .atp {
   padding: 24px;
+  width: 100%;
   max-width: 1500px;
   margin: 0 auto;
   color: var(--text);
@@ -93,7 +94,7 @@
 
 .atp__layout {
   display: grid;
-  grid-template-columns: 110px 1fr 320px;
+  grid-template-columns: 110px minmax(0, 1fr) 320px;
   gap: 24px;
   align-items: start;
 }
@@ -323,14 +324,14 @@
    ========================================================= */
 @media (max-width: 1200px) {
   .atp__layout {
-    grid-template-columns: 90px 1fr 280px;
+    grid-template-columns: 90px minmax(0, 1fr) 280px;
     gap: 16px;
   }
 }
 
 @media (max-width: 1000px) {
   .atp__layout {
-    grid-template-columns: 90px 1fr;
+    grid-template-columns: 90px minmax(0, 1fr);
   }
   .resumen-build {
     grid-column: 1 / -1;
@@ -340,7 +341,7 @@
 
 @media (max-width: 600px) {
   .atp__layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .atp__sidebar-iconos {
     flex-direction: row;

@@ -345,10 +345,10 @@
 .catalog-search { display: flex; gap: 10px; margin: 0 0 24px; }
 .catalog-page input, .catalog-page select { width: 100%; min-width: 0; padding: 11px 12px; border: 1px solid var(--border); border-radius: 9px; background: var(--bg); color: var(--text-h); font: inherit; font-size: .8rem; }
 .catalog-search input { flex: 1; }
-.catalog-page button:not(.back-to-top) { cursor: pointer; font: inherit; font-size: .8rem; padding: 10px 14px; border: 1px solid var(--border); border-radius: 9px; color: var(--text-h); background: var(--code-bg); }
+.catalog-page button:where(:not(.back-to-top, .btn-favorite)) { cursor: pointer; font: inherit; font-size: .8rem; padding: 10px 14px; border: 1px solid var(--border); border-radius: 9px; color: var(--text-h); background: var(--code-bg); }
 .catalog-page .catalog-primary, .catalog-search button { background: var(--text-h); color: var(--bg); border-color: var(--text-h); font-weight: 650; }
 .catalog-page :is(button, input, select):focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-.catalog-page button:not(.back-to-top):disabled { opacity: .4; cursor: not-allowed; }
+.catalog-page button:where(:not(.back-to-top, .btn-favorite)):disabled { opacity: .4; cursor: not-allowed; }
 .catalog-layout { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 26px; align-items: start; }
 .catalog-sidebar { border: 1px solid var(--border); border-radius: 14px; padding: 18px; background: var(--code-bg); }
 .catalog-sidebar form { display: grid; gap: 18px; }
