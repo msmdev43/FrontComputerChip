@@ -482,3 +482,20 @@
 .shipping-quote button { background: #7c3aed; color: white; border: 0; padding: .7rem 1rem; border-radius: 8px; cursor: pointer; }
 .shipping-quote button:disabled { opacity: .5; cursor: default; }
 .shipping-quote p, .cart-estimate-note { font-size: .85rem; line-height: 1.5; margin-top: .6rem; }
+
+.cart-summary .summary-row { color: var(--text); }
+.cart-summary :is(.summary-row,.summary-total) { gap: 8px; flex-wrap: wrap; }
+@media (max-width: 768px) {
+  .cart-item-quantity button, .cart-item-remove { width: 44px; height: 44px; }
+  .cart-item-remove { opacity: 1; }
+  .cart-item-actions { flex-wrap: wrap; }
+  .cart-summary :is(input,button,a) { min-height: 44px; }
+  .shipping-quote input { font-size: 16px; }
+}
+@media (max-width: 480px) {
+  .cart-item { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 10px; align-items: center; }
+  .cart-item-image { width: 64px; height: 64px; }
+  .cart-item-info { text-align: start; overflow-wrap: anywhere; }
+  .cart-item-prices { justify-content: flex-start; flex-wrap: wrap; }
+  .cart-item-actions { grid-column: 1 / -1; gap: 4px; justify-content: space-between; }
+}

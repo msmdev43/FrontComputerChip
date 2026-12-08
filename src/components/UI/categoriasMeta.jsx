@@ -1,3 +1,5 @@
+import { categoryKey } from '../../utils/productUtils';
+
 export const CATEGORIAS_META = {
   procesador: {
     icono: '🧠',
@@ -50,12 +52,23 @@ export const CATEGORIAS_META = {
   },
 };
 
-export const getCategoriaMeta = (nombre = '') => {
-  const key = nombre.toLowerCase().trim();
-  return (
-    CATEGORIAS_META[key] || {
-      icono: '📦',
-      descripcion: '',
-    }
-  );
+
+const familias = {
+  gabinete: ['gabinete', 'gabinetes', 'chasis', 'case', 'cases'],
+  motherboard: ['motherboard', 'motherboards', 'mother', 'mothers', 'placa madre', 'placas madre', 'placa base', 'placa matriz'],
+  procesador: ['procesador', 'procesadores', 'cpu', 'cpus', 'microprocesador', 'microprocesadores'],
+  ram: ['ram', 'memoria ram', 'memorias para pc', 'memoria para pc'],
+  gpu: ['gpu', 'gpus', 'placa de video', 'placas de video', 'placas de video dedicadas', 'tarjeta grafica', 'placas graficas', 'placa grafica'],
+  fuente: ['fuente', 'fuentes', 'fuente de poder', 'fuentes de poder', 'fuente de alimentacion', 'fuentes de alimentacion', 'psu'],
+  almacenamiento: ['almacenamiento', 'discos', 'discos duros', 'discos rigidos', 'discos solidos', 'discos ssd', 'ssd', 'hdd', 'nvme'],
+  cooler: ['cooler', 'coolers', 'refrigeracion', 'refrigeracion liquida', 'coolers de cpu', 'disipadores'],
 };
+const familiaPorNombre = new Map(
+  Object.entries(familias).flatMap(([familia, nombres]) => nombres.map(nombre => [nombre, familia]))
+);
+
+export const getFamiliaArmado = nombre => familiaPorNombre.get(categoryKey(nombre));
+
+export const getCategoriaMeta = nombre =>
+  CATEGORIAS_META[categoryKey(nombre)] || CATEGORIAS_META[getFamiliaArmado(nombre)] ||
+  { icono: '📦', descripcion: '' };

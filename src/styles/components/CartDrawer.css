@@ -50,3 +50,9 @@
 }
 @media (max-height: 520px) { .cart-drawer__panel { overflow-y: auto; } .cart-drawer__items { flex: none; overflow: visible; } }
 @media (prefers-reduced-motion: reduce) { .cart-drawer[open] .cart-drawer__panel { animation: none; } }
+
+@media (max-width: 768px) {
+  .cart-drawer__quantity { grid-template-columns: 44px minmax(28px, auto) 44px; }
+  .cart-drawer__quantity button, .cart-drawer__remove, .cart-drawer__continue { min-height: 44px; }
+  .cart-drawer__close { width: 44px; height: 44px; }
+}

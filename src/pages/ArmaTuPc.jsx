@@ -7,6 +7,7 @@ import { categoriaService } from '../services/categoriaService';
 import { marcaService } from '../services/marcaService';
 import { productoService } from '../services/productoService';
 import CategoriaSelector from '../components/UI/CategoriaSelector';
+import AssemblyPreview from '../components/pcBuilder/AssemblyPreview';
 import BarraProgreso from '../components/UI/BarraProgreso';
 import ResumenBuild from '../components/UI/ResumenBuild';
 import { getCategoriaMeta } from '../components/UI/categoriasMeta';
@@ -26,6 +27,7 @@ export default function ArmaTuPc() {
   const [marcaActivaId, setMarcaActivaId] = useState(null);
   const [productosCategoria, setProductosCategoria] = useState([]);
   const [seleccion, setSeleccion] = useState({});
+  const [ultimoCambio, setUltimoCambio] = useState(null);
   const [loadingCats, setLoadingCats] = useState(true);
   const [loadingProds, setLoadingProds] = useState(false);
   const [error, setError] = useState(null);
@@ -108,6 +110,8 @@ export default function ArmaTuPc() {
   };
 
   const handleSeleccionar = (producto) => {
+    if (seleccion[categoriaActivaId]?.id === producto.id) return;
+    setUltimoCambio({ categoriaId: categoriaActivaId, nombre: producto.nombre, quitado: false });
     setSeleccion((prev) => ({
       ...prev,
       [categoriaActivaId]: producto,
@@ -115,6 +119,7 @@ export default function ArmaTuPc() {
   };
 
   const handleQuitar = (catId) => {
+    setUltimoCambio({ categoriaId: catId, nombre: seleccion[catId].nombre, quitado: true });
     setSeleccion((prev) => {
       const copia = { ...prev };
       delete copia[catId];
@@ -179,6 +184,9 @@ export default function ArmaTuPc() {
 
         {/* ===== CONTENIDO ===== */}
         <main className="atp__contenido">
+          {categorias.length > 0 && (
+            <AssemblyPreview categorias={categorias} seleccion={seleccion} ultimoCambio={ultimoCambio} />
+          )}
           <header className="atp__cat-header">
             <h2>{categoriaActiva ? `Elegí tu ${categoriaActiva.nombre}` : 'Todavía no hay categorías disponibles'}</h2>
           </header>
@@ -239,7 +247,9 @@ export default function ArmaTuPc() {
                     } ${!prod.stock ? 'producto-card--no-stock' : ''}`}
                     onClick={() => prod.stock && handleSeleccionar(prod)}
                     role="button"
-                    tabIndex={0}
+                    aria-pressed={esSeleccionado}
+                    aria-disabled={!prod.stock}
+                    tabIndex={prod.stock ? 0 : -1}
                     onKeyDown={(e) => {
                       if ((e.key === 'Enter' || e.key === ' ') && prod.stock) {
                         e.preventDefault();
@@ -263,14 +273,6 @@ export default function ArmaTuPc() {
                     <div className="producto-card__body">
                       <div className="producto-card__titulo">
                         <h3>{prod.nombre}</h3>
-                        <button
-                          type="button"
-                          className="producto-card__info"
-                          onClick={(e) => e.stopPropagation()}
-                          aria-label="Más información"
-                        >
-                          ⓘ
-                        </button>
                       </div>
 
                       {prod.marcas?.length > 0 && (

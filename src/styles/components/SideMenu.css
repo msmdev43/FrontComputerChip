@@ -268,3 +268,10 @@
     padding: 5px 8px;
   }
 }
+@media (max-width: 768px) {
+  .side-menu { height: 100dvh; padding-bottom: env(safe-area-inset-bottom, 0px); }
+  .side-menu-close { min-width: 44px; min-height: 44px; opacity: 1; }
+  .side-menu-category-item, .side-menu-all-products { display: flex; align-items: center; min-height: 44px; font-size: .9rem; }
+  .side-menu-all-products { justify-content: center; }
+  .side-menu-search-input { min-height: 44px; font-size: 16px; }
+}

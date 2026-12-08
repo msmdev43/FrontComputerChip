@@ -1,0 +1,150 @@
+/* El desborde horizontal de la tienda no debe encerrar el visor adhesivo. */
+.app-container:has(.assembly) { overflow-x: clip; }
+
+.assembly {
+  --assembly-surface: #172634;
+  --assembly-line: #415361;
+  position: sticky;
+  top: 5px;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  align-items: stretch;
+  text-align: start;
+  isolation: isolate;
+  overflow: hidden;
+  min-width: 0;
+  margin: 0 0 18px;
+  border: 1px solid var(--assembly-line);
+  border-radius: 14px;
+  background: var(--assembly-surface);
+  color: #f4f9fa;
+  box-shadow: 0 5px 13px #0a141c1f;
+}
+.assembly__open {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  background: #14222e;
+  color: white;
+  cursor: zoom-in;
+}
+.assembly__expand {
+  position: absolute;
+  inset: auto auto 6px 7px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  color: #dbebe9;
+  background: #17232ede;
+}
+.assembly__stage {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  height: 100%;
+  background:
+    radial-gradient(ellipse at 50% 40%, #52727836, transparent 70%),
+    radial-gradient(circle, #8096a333 .8px, transparent 1px) 0 0 / 12px 12px,
+    linear-gradient(145deg, #233542, #111d29);
+}
+.assembly__drawing {
+  position: relative;
+  width: min(100%, 19rem);
+  aspect-ratio: 360 / 260;
+}
+.assembly__drawing::before {
+  content: '';
+  position: absolute;
+  left: 18%;
+  right: 17%;
+  top: 66%;
+  bottom: 8%;
+  background: radial-gradient(ellipse, #070f19a3, transparent 68%);
+  transform: rotate(8deg);
+}
+.assembly__part, .assembly__layer { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.assembly__part { transition: transform .48s cubic-bezier(.2,.78,.22,1); }
+.assembly__layer { display: block; animation: assembly-install .44s cubic-bezier(.15,.77,.24,1) both; }
+.assembly__part[data-part="guide"] .assembly__layer { animation: none; }
+@keyframes assembly-install {
+  from { opacity: .1; transform: translate(-4%, -6%); filter: brightness(1.7); }
+  to { opacity: 1; transform: translate(0); filter: brightness(1); }
+}
+/* Desplazamientos paralelos a los ejes de montaje para revelar las piezas superpuestas. */
+.assembly__drawing[data-exploded="true"] [data-part="gabinete"] { transform: translate(11%, -3%); }
+.assembly__drawing[data-exploded="true"] [data-part="motherboard"] { transform: translate(1%, -5%); }
+.assembly__drawing[data-exploded="true"] [data-part="procesador"] { transform: translate(-13%, -12%); }
+.assembly__drawing[data-exploded="true"] [data-part="ram"] { transform: translate(4%, -18%); }
+.assembly__drawing[data-exploded="true"] [data-part="cooler"] { transform: translate(-25%, -4%); }
+.assembly__drawing[data-exploded="true"] [data-part="gpu"] { transform: translate(-15%, 11%); }
+.assembly__drawing[data-exploded="true"] [data-part="fuente"] { transform: translate(-9%, 15%); }
+.assembly__drawing[data-exploded="true"] [data-part="almacenamiento"] { transform: translate(6%, 16%); }
+
+.assembly__controls { min-width: 0; align-self: center; padding: clamp(10px, 2vw, 22px); }
+.assembly__controls h2 { color: inherit; font-size: clamp(1rem, 1.5vw, 1.4rem); margin: 0; line-height: 1.15; }
+.assembly__caption { display: grid; gap: 2px; margin-block: 8px 12px; color: #ccdadf; font-size: .85rem; line-height: 1.35; overflow-wrap: anywhere; }
+.assembly__caption small { font-size: .72rem; color: #9fe0da; }
+.assembly__caption span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.assembly__toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border-radius: 8px;
+  border: 1px solid #637982;
+  background: #253946;
+  color: #eef7f7;
+  min-height: 44px;
+  padding: 5px 12px;
+  font: inherit;
+  font-weight: 600;
+  font-size: .8rem;
+  cursor: pointer;
+}
+.assembly__toggle[aria-pressed="true"] { background: #b6e9de; border-color: #b6e9de; color: #103338; }
+.assembly__toggle:disabled { opacity: .6; cursor: default; }
+.assembly__open:focus-visible, .assembly__toggle:focus-visible { outline: 3px solid #9cf0dd; outline-offset: -4px; }
+.assembly-dialog .assembly__stage { border-radius: 10px; }
+.assembly-dialog .assembly__drawing { width: min(100%, 31rem); }
+.assembly-dialog__actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-block: 12px; }
+.assembly-dialog__actions p, .assembly-dialog__list small { color: var(--text); font-size: .8rem; line-height: 1.4; }
+.assembly-dialog__list { list-style: none; margin: 0; padding: 0; }
+.assembly-dialog__list li { display: flex; align-items: center; gap: 12px; border-top: 1px solid var(--border); padding: 8px 0; }
+.assembly-dialog__list img { flex: none; width: 42px; height: 42px; object-fit: contain; border-radius: 6px; background: white; }
+.assembly-dialog__list strong { display: block; font-size: .9rem; overflow-wrap: anywhere; }
+.atp__contenido .producto-card { scroll-margin-top: min(18rem, 35vh); }
+@media (max-width: 600px) {
+  .atp:has(.assembly) { padding: 16px 4px; }
+  .assembly { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); margin-bottom: 12px; }
+  .assembly__drawing { max-width: 190px; }
+  .assembly__controls { padding: 7px 9px; }
+  .assembly__caption { margin-block: 4px 5px; font-size: .78rem; line-height: 1.2; }
+  .assembly__caption small { font-size: .68rem; }
+  .assembly__toggle { padding-inline: 8px; }
+  .assembly-dialog .assembly__drawing { max-width: none; }
+}
+@media (max-height: 520px) { .assembly { position: relative; top: auto; } }
+@media (prefers-reduced-motion: reduce) {
+  .assembly__layer { animation: none; }
+  .assembly__part { transition: none; }
+}
+.assembly__stage { position: relative; }
+.assembly__extras {
+  position: absolute;
+  bottom: 5px;
+  right: 5px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 6px;
+  color: #f5f7fa;
+  background: #192630e6;
+  font-size: .75rem;
+}
+.assembly__extras img { width: clamp(18px, 4vw, 32px); aspect-ratio: 1; object-fit: contain; background: white; border-radius: 3px; }

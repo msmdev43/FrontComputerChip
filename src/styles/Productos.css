@@ -381,3 +381,9 @@
   .catalog-toolbar { flex-wrap: wrap; }
 }
 @media (max-width: 360px) { .catalog-grid { grid-template-columns: minmax(0, 1fr); } }
+
+@media (max-width: 768px) {
+  .catalog-page :is(input, select) { min-height: 44px; font-size: 16px; }
+  .catalog-page button { min-height: 44px; }
+  .catalog-toolbar select { max-width: 100%; }
+}

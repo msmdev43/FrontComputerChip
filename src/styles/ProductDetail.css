@@ -999,3 +999,13 @@
 .photo-dialog .shop-dialog__body { display: grid; gap: 10px; padding: 10px; }
 .photo-dialog__image { display: block; width: 100%; height: min(68dvh, 55vw); min-height: min(38dvh, 14rem); object-fit: contain; background: var(--code-bg); border-radius: 8px; }
 .photo-controls { display: flex; align-items: center; justify-content: center; gap: 1.15rem; font-size: .85rem; }
+
+@media (max-width: 600px) {
+  .detail-actions-container .detail-action-row { grid-template-columns: minmax(0, 1fr) 48px; }
+  .detail-action-row .detail-quantity-selector { grid-column: 1; grid-row: 1; width: min(100%, 170px); }
+  .detail-action-row .detail-quantity-controls { grid-template-columns: 46px minmax(0, 1fr) 46px; height: 48px; }
+  .detail-favorite-wrapper { grid-column: 2; grid-row: 1; }
+  .detail-action-row .detail-add-to-cart-btn { grid-column: 1 / -1; font-size: .9rem; height: auto; min-height: 48px; }
+  .detail-gallery, .detail-info { min-width: 0; overflow-wrap: anywhere; }
+  .detail-tabs-header { flex-wrap: wrap; }
+}

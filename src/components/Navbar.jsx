@@ -52,7 +52,7 @@ function Navbar() {
 
           {/* Acciones de usuario */}
           <div className="cc-user-actions">
-            <Link to={isAuthenticated ? "/mi-cuenta" : "/login"} className="cc-action">
+            <Link to={isAuthenticated ? "/mi-cuenta" : "/login"} aria-label={isAuthenticated ? "Mi cuenta" : "Ingresar"} className="cc-action">
               <img src={ingresarEmoji} className="cc-action-icon" alt="Ingresar" />
               <span>{isAuthenticated ? "Mi cuenta" : "Ingresar"}</span>
             </Link>
@@ -77,7 +77,7 @@ function Navbar() {
         </div>
 
         <nav className="cc-header-bottom">
-          <button className="cc-products-btn" onClick={toggleMenu} aria-expanded={isMenuOpen} aria-controls="category-menu">☰ Productos</button>
+          <button className="cc-products-btn" onClick={toggleMenu} aria-expanded={isMenuOpen} aria-controls="category-menu">☰ Categorías</button>
           <ul className="cc-nav-links">
             <li><NavLink to="/" className={linkClass} end>Inicio</NavLink></li>
             <li><NavLink to="/productos" className={linkClass}>Productos</NavLink></li>
