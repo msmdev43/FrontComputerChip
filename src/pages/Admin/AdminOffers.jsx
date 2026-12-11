@@ -1,5 +1,5 @@
 // src/pages/Admin/AdminOffers.jsx
-import React, { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import AdminSidebar from '../../components/Admin/AdminSidebar';
 import AdminHeader from '../../components/Admin/AdminHeader';
 import clienteAxios from '../../config/axiosClient';
@@ -7,7 +7,9 @@ import { ENDPOINTS } from '../../config/config';
 import '../../styles/Spinner.css';
 import '../../styles/admin/AdminOffers.css';
 
+import { useMessageBox } from '../../components/UI/MessageBox';
 const AdminOffers = () => {
+  const { alertMessage, confirmMessage, MessageBox } = useMessageBox();
   const [offers, setOffers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -38,7 +40,32 @@ const AdminOffers = () => {
     }
   }, []);
 
-  useEffect(() => { loadOffers(); }, [loadOffers]);
+  useEffect(() => {
+    let isMounted = true;
+
+    const fetchOffers = async () => {
+      try {
+        const response = await clienteAxios.get(ENDPOINTS.ofertas.base);
+        if (isMounted) {
+          setOffers(response.data || []);
+          setError(null);
+        }
+      } catch (err) {
+        if (isMounted) {
+          console.error('Error al cargar ofertas:', err);
+          setError(err.response?.data?.Error || 'Error al cargar las ofertas');
+        }
+      } finally {
+        if (isMounted) setLoading(false);
+      }
+    };
+
+    fetchOffers();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   const formatPrice = (price) => {
     if (!price && price !== 0) return '$0';
@@ -70,19 +97,19 @@ const AdminOffers = () => {
       setFormData({ titulo: '', subtitulo: '', descuento: '', precioOriginal: '', precioOferta: '', tipoOferta: '', tipoDescuento: '' });
       await loadOffers();
     } catch (err) {
-      alert(err.response?.data?.Error || 'Error al guardar');
+      await alertMessage(err.response?.data?.Error || 'Error al guardar');
     } finally {
       setSubmitting(false);
     }
   };
 
   const handleDelete = async (id) => {
-    if (!window.confirm('¿Estás seguro de eliminar esta oferta?')) return;
+    if (!(await confirmMessage('¿Estás seguro de eliminar esta oferta?'))) return;
     try {
       await clienteAxios.delete(ENDPOINTS.ofertas.porId(id));
       await loadOffers();
     } catch (err) {
-      alert(err.response?.data?.Error || 'Error al eliminar');
+      await alertMessage(err.response?.data?.Error || 'Error al eliminar');
     }
   };
 
@@ -208,6 +235,7 @@ const AdminOffers = () => {
           </div>
         </div>
       )}
+      <MessageBox />
     </div>
   );
 };

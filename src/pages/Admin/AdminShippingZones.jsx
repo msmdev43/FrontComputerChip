@@ -1,5 +1,5 @@
 // src/pages/Admin/AdminShippingZones.jsx
-import React, { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import AdminSidebar from '../../components/Admin/AdminSidebar';
 import AdminHeader from '../../components/Admin/AdminHeader';
 import { zonaEnvioService } from '../../services/zonaEnvioService';
@@ -8,7 +8,9 @@ import '../../styles/Spinner.css';
 import '../../styles/admin/AdminShippingZones.css';
 import '../../styles/admin/ComputerChipAdmin.css';
 
+import { useMessageBox } from '../../components/UI/MessageBox';
 const AdminShippingZones = () => {
+  const { alertMessage, confirmMessage, MessageBox } = useMessageBox();
   const [zones, setZones] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -37,12 +39,38 @@ const AdminShippingZones = () => {
     }
   }, []);
 
-  useEffect(() => { loadZones(); }, [loadZones]);
+  useEffect(() => {
+    let cancelled = false;
+
+    const fetchZones = async () => {
+      try {
+        const data = await zonaEnvioService.getAll();
+        if (!cancelled) {
+          setZones(data || []);
+        }
+      } catch (err) {
+        if (!cancelled) {
+          console.error('Error al cargar zonas de envío:', err);
+          setError(err.response?.data?.Error || 'Error al cargar las zonas de envío');
+        }
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      }
+    };
+
+    fetchZones();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!formData.pais.trim() || !formData.costo.trim()) {
-      alert('País y Costo son obligatorios');
+      await alertMessage('País y Costo son obligatorios');
       return;
     }
     try {
@@ -60,19 +88,19 @@ const AdminShippingZones = () => {
       setFormData({ pais: '', provincia: '', ciudad: '', codigoPostal: '', costo: '' });
       await loadZones();
     } catch (err) {
-      alert(err.response?.data?.Error || 'Error al guardar');
+      await alertMessage(err.response?.data?.Error || 'Error al guardar');
     } finally {
       setSubmitting(false);
     }
   };
 
   const handleDelete = async (id) => {
-    if (!window.confirm('¿Estás seguro de eliminar esta zona de envío?')) return;
+    if (!(await confirmMessage('¿Estás seguro de eliminar esta zona de envío?'))) return;
     try {
       await zonaEnvioService.delete(id);
       await loadZones();
     } catch (err) {
-      alert(err.response?.data?.Error || 'Error al eliminar');
+      await alertMessage(err.response?.data?.Error || 'Error al eliminar');
     }
   };
 
@@ -280,6 +308,7 @@ const AdminShippingZones = () => {
           </div>
         </div>
       )}
+      <MessageBox />
     </div>
   );
 };

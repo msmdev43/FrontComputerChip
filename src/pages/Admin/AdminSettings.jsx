@@ -1,17 +1,31 @@
-import React, { useState, useEffect } from 'react';
+import { useState } from 'react';
 import AdminSidebar from '../../components/Admin/AdminSidebar';
 import AdminHeader from '../../components/Admin/AdminHeader';
 import { CURRENCY } from '../../config/currency';
 import '../../styles/admin/AdminSettings.css';
 import '../../styles/admin/ComputerChipAdmin.css';
 
+import { useMessageBox } from '../../components/UI/MessageBox';
 const AdminSettings = () => {
-  const [settings, setSettings] = useState({
-    siteName: 'Computer Chip',
-    siteEmail: 'info@computerchip.com',
-    currency: CURRENCY.currency,  // ARS por defecto
-    taxRate: '21',
-    maintenanceMode: false
+  const { alertMessage, confirmMessage, MessageBox } = useMessageBox();
+  const [settings, setSettings] = useState(() => {
+    const defaults = {
+      siteName: 'Computer Chip',
+      siteEmail: 'info@computerchip.com',
+      currency: CURRENCY.currency, // ARS por defecto
+      taxRate: '21',
+      maintenanceMode: false
+    };
+
+    const saved = localStorage.getItem('adminSettings');
+    if (!saved) return defaults;
+
+    try {
+      return { ...defaults, ...JSON.parse(saved) };
+    } catch (error) {
+      console.error('Error al cargar settings:', error);
+      return defaults;
+    }
   });
 
   const [message, setMessage] = useState('');
@@ -40,18 +54,6 @@ const AdminSettings = () => {
     setMessage('Preferencias guardadas en este navegador. No modifican la configuración de la tienda.');
     setTimeout(() => setMessage(''), 3000);
   };
-
-  useEffect(() => {
-    const saved = localStorage.getItem('adminSettings');
-    if (saved) {
-      try {
-        const parsed = JSON.parse(saved);
-        setSettings(parsed);
-      } catch (e) {
-        console.error('Error al cargar settings:', e);
-      }
-    }
-  }, []);
 
   return (
     <div className="admin-dashboard cc-admin-ui cc-management-page cc-settings-page">
@@ -154,10 +156,10 @@ const AdminSettings = () => {
               <div className="settings-actions">
                 <h3>Acciones del Sistema</h3>
                 <div className="action-buttons">
-                  <button className="btn-danger" onClick={() => {
-                    if (window.confirm('¿Eliminar las preferencias locales de este navegador?')) {
+                  <button className="btn-danger" onClick={async () => {
+                    if (await confirmMessage('¿Eliminar las preferencias locales de este navegador?')) {
                       localStorage.removeItem('adminSettings');
-                      alert('Preferencias locales eliminadas. Recargá la página para ver los valores iniciales.');
+                      await alertMessage('Preferencias locales eliminadas. Recargá la página para ver los valores iniciales.');
                     }
                   }}>
                     🗑️ Borrar preferencias locales
@@ -170,6 +172,7 @@ const AdminSettings = () => {
           </div>
         </div>
       </div>
+      <MessageBox />
     </div>
   );
 };

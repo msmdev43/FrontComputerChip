@@ -1,5 +1,5 @@
 // src/pages/Admin/AdminSupport.jsx
-import React, { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import AdminSidebar from '../../components/Admin/AdminSidebar';
 import AdminHeader from '../../components/Admin/AdminHeader';
 import clienteAxios from '../../config/axiosClient';
@@ -7,7 +7,9 @@ import { ENDPOINTS } from '../../config/config';
 import '../../styles/Spinner.css';
 import '../../styles/admin/AdminSupport.css';
 
+import { useMessageBox } from '../../components/UI/MessageBox';
 const AdminSupport = () => {
+  const { alertMessage, confirmMessage, MessageBox } = useMessageBox();
   const [tickets, setTickets] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -27,15 +29,42 @@ const AdminSupport = () => {
     }
   }, []);
 
-  useEffect(() => { loadTickets(); }, [loadTickets]);
+  useEffect(() => {
+    let cancelled = false;
+
+    const fetchTickets = async () => {
+      try {
+        setError(null);
+        const response = await clienteAxios.get(ENDPOINTS.soporte.base);
+        if (!cancelled) {
+          setTickets(response.data || []);
+        }
+      } catch (err) {
+        if (!cancelled) {
+          console.error('Error al cargar tickets:', err);
+          setError(err.response?.data?.Error || 'Error al cargar los tickets');
+        }
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      }
+    };
+
+    fetchTickets();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const handleDelete = async (id) => {
-    if (!window.confirm('¿Estás seguro de eliminar este ticket?')) return;
+    if (!(await confirmMessage('¿Estás seguro de eliminar este ticket?'))) return;
     try {
       await clienteAxios.delete(ENDPOINTS.soporte.porId(id));
       await loadTickets();
     } catch (err) {
-      alert(err.response?.data?.Error || 'Error al eliminar');
+      await alertMessage(err.response?.data?.Error || 'Error al eliminar');
     }
   };
 
@@ -160,6 +189,7 @@ const AdminSupport = () => {
           </div>
         </div>
       )}
+      <MessageBox />
     </div>
   );
 };

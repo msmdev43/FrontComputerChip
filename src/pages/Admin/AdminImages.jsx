@@ -1,5 +1,5 @@
 // src/pages/Admin/AdminImages.jsx
-import React, { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import AdminSidebar from '../../components/Admin/AdminSidebar';
 import AdminHeader from '../../components/Admin/AdminHeader';
 import clienteAxios from '../../config/axiosClient';
@@ -7,7 +7,9 @@ import { ENDPOINTS } from '../../config/config';
 import '../../styles/Spinner.css';
 import '../../styles/admin/AdminImages.css';
 
+import { useMessageBox } from '../../components/UI/MessageBox';
 const AdminImages = () => {
+  const { alertMessage, confirmMessage, MessageBox } = useMessageBox();
   const [images, setImages] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -26,15 +28,37 @@ const AdminImages = () => {
     }
   }, []);
 
-  useEffect(() => { loadImages(); }, [loadImages]);
+  useEffect(() => {
+    let isMounted = true;
+
+    const loadInitialImages = async () => {
+      try {
+        const response = await clienteAxios.get(ENDPOINTS.imagenes.base);
+        if (isMounted) setImages(response.data || []);
+      } catch (err) {
+        console.error('Error al cargar imágenes:', err);
+        if (isMounted) {
+          setError(err.response?.data?.Error || 'Error al cargar las imágenes');
+        }
+      } finally {
+        if (isMounted) setLoading(false);
+      }
+    };
+
+    loadInitialImages();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   const handleDelete = async (id) => {
-    if (!window.confirm('¿Estás seguro de eliminar esta imagen?')) return;
+    if (!(await confirmMessage('¿Estás seguro de eliminar esta imagen?'))) return;
     try {
       await clienteAxios.delete(ENDPOINTS.imagenes.porId(id));
       await loadImages();
     } catch (err) {
-      alert(err.response?.data?.Error || 'Error al eliminar');
+      await alertMessage(err.response?.data?.Error || 'Error al eliminar');
     }
   };
 
@@ -112,6 +136,7 @@ const AdminImages = () => {
           </div>
         </div>
       </div>
+      <MessageBox />
     </div>
   );
 };

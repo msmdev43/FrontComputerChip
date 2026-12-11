@@ -1,0 +1,74 @@
+.cc-messagebox-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(8, 13, 24, .68);
+  backdrop-filter: blur(4px);
+  animation: ccMessageFadeIn .16s ease-out;
+}
+.cc-messagebox {
+  width: min(100%, 440px);
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  gap: 16px;
+  padding: 25px;
+  color: #f4f6fa;
+  background: #171d29;
+  border: 1px solid rgba(255,255,255,.1);
+  border-radius: 16px;
+  box-shadow: 0 24px 70px rgba(0,0,0,.38);
+  animation: ccMessageSlideIn .18s ease-out;
+}
+.cc-messagebox-icon {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #fff;
+  background: #3978bd;
+  font-size: 23px;
+  font-weight: 800;
+}
+.cc-messagebox-success .cc-messagebox-icon { background: #23845d; }
+.cc-messagebox-error .cc-messagebox-icon,
+.cc-messagebox-confirm .cc-messagebox-icon { background: #bd593d; }
+.cc-messagebox-warning .cc-messagebox-icon { background: #b77a25; }
+.cc-messagebox-content h3 { margin: 2px 0 8px; font-size: 18px; font-weight: 700; }
+.cc-messagebox-content p { margin: 0; color: #c5ccd8; font-size: 14px; line-height: 1.55; overflow-wrap: anywhere; }
+.cc-messagebox-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 8px;
+}
+.cc-messagebox-button {
+  min-height: 39px;
+  padding: 9px 17px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background .15s ease, transform .15s ease;
+}
+.cc-messagebox-button:active { transform: translateY(1px); }
+.cc-messagebox-cancel { color: #e1e6ee; background: #303949; border-color: #465165; }
+.cc-messagebox-cancel:hover { background: #3b475b; }
+.cc-messagebox-accept { color: #fff; background: #d6791b; }
+.cc-messagebox-accept:hover { background: #e58a2e; }
+.cc-messagebox-accept.danger { background: #bd593d; }
+.cc-messagebox-accept.danger:hover { background: #d06a4d; }
+@keyframes ccMessageFadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ccMessageSlideIn { from { opacity: 0; transform: translateY(8px) scale(.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@media (max-width: 480px) {
+  .cc-messagebox { padding: 20px; gap: 12px; }
+  .cc-messagebox-actions { flex-direction: column-reverse; }
+  .cc-messagebox-button { width: 100%; }
+}

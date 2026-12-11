@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import AdminSidebar from '../../components/Admin/AdminSidebar';
 import AdminHeader from '../../components/Admin/AdminHeader';
 import clienteAxios from '../../config/axiosClient';
@@ -6,7 +6,9 @@ import { ENDPOINTS } from '../../config/config';
 import '../../styles/Spinner.css';
 import '../../styles/admin/AdminPaymentMethods.css';
 
+import { useMessageBox } from '../../components/UI/MessageBox';
 const AdminPaymentMethods = () => {
+  const { alertMessage, confirmMessage, MessageBox } = useMessageBox();
   const [methods, setMethods] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -29,7 +31,13 @@ const AdminPaymentMethods = () => {
     }
   }, []);
 
-  useEffect(() => { loadMethods(); }, [loadMethods]);
+  useEffect(() => {
+    const timeoutId = setTimeout(() => {
+      void loadMethods();
+    }, 0);
+
+    return () => clearTimeout(timeoutId);
+  }, [loadMethods]);
 
   const formatPrice = (price) => {
     if (!price && price !== 0) return '$0';
@@ -44,7 +52,7 @@ const AdminPaymentMethods = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!formData.tipo.trim()) {
-      alert('El tipo es obligatorio');
+      await alertMessage('El tipo es obligatorio');
       return;
     }
     try {
@@ -63,19 +71,19 @@ const AdminPaymentMethods = () => {
       setFormData({ tipo: '', descuento: '', tieneDesc: false });
       await loadMethods();
     } catch (err) {
-      alert(err.response?.data?.Error || 'Error al guardar');
+      await alertMessage(err.response?.data?.Error || 'Error al guardar');
     } finally {
       setSubmitting(false);
     }
   };
 
   const handleDelete = async (id) => {
-    if (!window.confirm('¿Estás seguro de eliminar este método de pago?')) return;
+    if (!(await confirmMessage('¿Estás seguro de eliminar este método de pago?'))) return;
     try {
       await clienteAxios.delete(ENDPOINTS.metodosPago.porId(id));
       await loadMethods();
     } catch (err) {
-      alert(err.response?.data?.Error || 'Error al eliminar');
+      await alertMessage(err.response?.data?.Error || 'Error al eliminar');
     }
   };
 
@@ -203,6 +211,7 @@ const AdminPaymentMethods = () => {
           </div>
         </div>
       )}
+      <MessageBox />
     </div>
   );
 };

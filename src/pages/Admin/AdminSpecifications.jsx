@@ -1,5 +1,5 @@
 // src/pages/Admin/AdminSpecifications.jsx
-import React, { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import AdminSidebar from '../../components/Admin/AdminSidebar';
 import AdminHeader from '../../components/Admin/AdminHeader';
 import { especificacionService } from '../../services/especificacionService';
@@ -7,7 +7,9 @@ import '../../styles/Spinner.css';
 import '../../styles/admin/AdminSpecifications.css';
 import '../../styles/admin/ComputerChipAdmin.css';
 
+import { useMessageBox } from '../../components/UI/MessageBox';
 const AdminSpecifications = () => {
+  const { alertMessage, confirmMessage, MessageBox } = useMessageBox();
   const [specs, setSpecs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -30,16 +32,22 @@ const AdminSpecifications = () => {
     }
   }, []);
 
-  useEffect(() => { loadSpecs(); }, [loadSpecs]);
+  useEffect(() => {
+    const timeoutId = window.setTimeout(() => {
+      void loadSpecs();
+    }, 0);
+
+    return () => window.clearTimeout(timeoutId);
+  }, [loadSpecs]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!formData.titulo.trim()) {
-      alert('El título es obligatorio');
+      await alertMessage('El título es obligatorio');
       return;
     }
     if (!formData.descripcion.trim()) {
-      alert('La descripción es obligatoria');
+      await alertMessage('La descripción es obligatoria');
       return;
     }
     try {
@@ -54,19 +62,19 @@ const AdminSpecifications = () => {
       setFormData({ titulo: '', descripcion: '' });
       await loadSpecs();
     } catch (err) {
-      alert(err.response?.data?.Error || 'Error al guardar');
+      await alertMessage(err.response?.data?.Error || 'Error al guardar');
     } finally {
       setSubmitting(false);
     }
   };
 
   const handleDelete = async (id) => {
-    if (!window.confirm('¿Estás seguro de eliminar esta especificación?')) return;
+    if (!(await confirmMessage('¿Estás seguro de eliminar esta especificación?'))) return;
     try {
       await especificacionService.delete(id);
       await loadSpecs();
     } catch (err) {
-      alert(err.response?.data?.Error || 'Error al eliminar');
+      await alertMessage(err.response?.data?.Error || 'Error al eliminar');
     }
   };
 
@@ -247,6 +255,7 @@ const AdminSpecifications = () => {
           </div>
         </div>
       )}
+      <MessageBox />
     </div>
   );
 };

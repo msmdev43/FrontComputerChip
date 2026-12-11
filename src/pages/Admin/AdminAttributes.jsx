@@ -7,7 +7,9 @@ import '../../styles/Spinner.css';
 import '../../styles/admin/AdminAttributes.css';
 import '../../styles/admin/ComputerChipAdmin.css';
 
+import { useMessageBox } from '../../components/UI/MessageBox';
 const AdminAttributes = () => {
+  const { alertMessage, confirmMessage, MessageBox } = useMessageBox();
   // ============================================
   // LISTA DE ASIGNACIONES (lo que se muestra en la tabla)
   // ============================================
@@ -24,6 +26,13 @@ const AdminAttributes = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [busqueda, setBusqueda] = useState('');
+
+  // ============================================
+  // MODAL: CREAR ATRIBUTO
+  // ============================================
+  const [showCreateAtributoModal, setShowCreateAtributoModal] = useState(false);
+  const [nombreAtributo, setNombreAtributo] = useState('');
+  const [creatingAtributo, setCreatingAtributo] = useState(false);
 
   // ============================================
   // MODAL: CREAR / EDITAR ASIGNACIÓN
@@ -106,6 +115,57 @@ const AdminAttributes = () => {
   }, [asignaciones, busqueda]);
 
   // ============================================
+  // CREAR ATRIBUTO
+  // ============================================
+  const openCreateAtributoModal = () => {
+    setNombreAtributo('');
+    setShowCreateAtributoModal(true);
+  };
+
+  const closeCreateAtributoModal = () => {
+    if (creatingAtributo) return;
+
+    setShowCreateAtributoModal(false);
+    setNombreAtributo('');
+  };
+
+  const handleCreateAtributo = async (e) => {
+    e.preventDefault();
+
+    const nombre = nombreAtributo.trim();
+
+    if (!nombre) {
+      await alertMessage('Ingresá el nombre del atributo.');
+      return;
+    }
+
+    try {
+      setCreatingAtributo(true);
+
+      await atributoService.create({ nombre });
+
+      // Actualizar la lista de atributos disponibles
+      const data = await atributoService.getAll();
+      setAtributos(Array.isArray(data) ? data : []);
+
+      setShowCreateAtributoModal(false);
+      setNombreAtributo('');
+
+      await alertMessage('Atributo creado correctamente.');
+    } catch (err) {
+      console.error('Error al crear atributo:', err);
+
+      await alertMessage(
+        err.response?.data?.Error ||
+        err.response?.data ||
+        'Error al crear el atributo.'
+      );
+    } finally {
+      setCreatingAtributo(false);
+    }
+  };
+
+  // ============================================
   // MODAL HANDLERS
   // ============================================
   const openCreateModal = () => {
@@ -140,12 +200,12 @@ const AdminAttributes = () => {
     e.preventDefault();
 
     if (!formAsignacion.productoId || !formAsignacion.atributoId) {
-      alert('Seleccioná un producto y un atributo');
+      await alertMessage('Seleccioná un producto y un atributo');
       return;
     }
 
     if (!formAsignacion.valor.trim()) {
-      alert('El valor es obligatorio');
+      await alertMessage('El valor es obligatorio');
       return;
     }
 
@@ -173,7 +233,7 @@ const AdminAttributes = () => {
       await loadAll();
     } catch (err) {
       console.error('Error al guardar:', err);
-      alert(
+      await alertMessage(
         err.response?.data?.Error ||
           err.response?.data ||
           'Error al guardar'
@@ -188,9 +248,9 @@ const AdminAttributes = () => {
   // ============================================
   const handleDelete = async (asignacion) => {
     if (
-      !window.confirm(
+      !(await confirmMessage(
         `¿Quitar el atributo "${asignacion.atributoNombre}" del producto "${asignacion.productoNombre}"?`
-      )
+      ))
     )
       return;
 
@@ -201,7 +261,7 @@ const AdminAttributes = () => {
       );
       await loadAll();
     } catch (err) {
-      alert(err.response?.data?.Error || 'Error al eliminar');
+      await alertMessage(err.response?.data?.Error || 'Error al eliminar');
     }
   };
 
@@ -249,9 +309,21 @@ const AdminAttributes = () => {
                 <h2>Atributos de productos</h2>
                 <p className="cc-page-description">Asigná valores como socket, memoria o capacidad a cada producto.</p>
               </div>
-              <button className="btn-primary" onClick={openCreateModal}>
-                + Asignar atributo
-              </button>
+              <div className="page-header-actions">
+                <button
+                  className="btn-secondary"
+                  onClick={openCreateAtributoModal}
+                >
+                  + Crear atributo
+                </button>
+
+                <button
+                  className="btn-primary"
+                  onClick={openCreateModal}
+                >
+                  + Asignar atributo
+                </button>
+              </div>
             </div>
 
             <div className="cc-toolbar atributos-search">
@@ -353,6 +425,75 @@ const AdminAttributes = () => {
           </div>
         </div>
       </div>
+
+      {/* ============================================ */}
+      {/* MODAL: CREAR ATRIBUTO                         */}
+      {/* ============================================ */}
+      {showCreateAtributoModal && (
+        <div
+          className="modal-overlay"
+          onClick={closeCreateAtributoModal}
+        >
+          <div
+            className="modal-content modal-attribute cc-admin-modal"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="modal-header">
+              <h3>➕ Crear atributo</h3>
+
+              <button
+                className="modal-close-btn"
+                onClick={closeCreateAtributoModal}
+                disabled={creatingAtributo}
+              >
+                ✕
+              </button>
+            </div>
+
+            <form onSubmit={handleCreateAtributo}>
+              <div className="form-group">
+                <label>
+                  Nombre del atributo <span className="required">*</span>
+                </label>
+
+                <input
+                  type="text"
+                  value={nombreAtributo}
+                  onChange={(e) => setNombreAtributo(e.target.value)}
+                  placeholder="Ej: Socket, Memoria RAM, Capacidad..."
+                  required
+                  maxLength={65}
+                  disabled={creatingAtributo}
+                  autoFocus
+                />
+
+                <small className="form-hint">
+                  {nombreAtributo.length}/65 caracteres
+                </small>
+              </div>
+
+              <div className="modal-actions">
+                <button
+                  type="button"
+                  className="btn-secondary"
+                  onClick={closeCreateAtributoModal}
+                  disabled={creatingAtributo}
+                >
+                  Cancelar
+                </button>
+
+                <button
+                  type="submit"
+                  className="btn-primary"
+                  disabled={creatingAtributo}
+                >
+                  {creatingAtributo ? 'Creando...' : 'Crear atributo'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
 
       {/* ============================================ */}
       {/* MODAL: CREAR / EDITAR ASIGNACIÓN              */}
@@ -488,6 +629,7 @@ const AdminAttributes = () => {
           </div>
         </div>
       )}
+      <MessageBox />
     </div>
   );
 };
