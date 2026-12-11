@@ -54,13 +54,13 @@ export const CATEGORIAS_META = {
 
 
 const familias = {
-  gabinete: ['gabinete', 'gabinetes', 'chasis', 'case', 'cases'],
-  motherboard: ['motherboard', 'motherboards', 'mother', 'mothers', 'placa madre', 'placas madre', 'placa base', 'placa matriz'],
-  procesador: ['procesador', 'procesadores', 'cpu', 'cpus', 'microprocesador', 'microprocesadores'],
-  ram: ['ram', 'memoria ram', 'memorias para pc', 'memoria para pc'],
+  gabinete: ['gabinete', 'gabinetes', 'gabinetes gamer', 'gabinete gamer', 'chasis', 'case', 'cases'],
+  motherboard: ['motherboard', 'motherboards', 'mother', 'mothers', 'placa madre', 'placas madre', 'placa base', 'placa matriz', 'placas madres', 'motherboards amd', 'motherboards intel', 'mothers amd', 'mothers intel'],
+  procesador: ['procesador', 'procesadores', 'cpu', 'cpus', 'microprocesador', 'microprocesadores', 'procesadores amd', 'procesadores intel'],
+  ram: ['ram', 'memoria ram', 'memorias para pc', 'memoria para pc', 'ram ddr4', 'ram ddr5', 'memorias ddr4', 'memorias ddr5'],
   gpu: ['gpu', 'gpus', 'placa de video', 'placas de video', 'placas de video dedicadas', 'tarjeta grafica', 'placas graficas', 'placa grafica'],
   fuente: ['fuente', 'fuentes', 'fuente de poder', 'fuentes de poder', 'fuente de alimentacion', 'fuentes de alimentacion', 'psu'],
-  almacenamiento: ['almacenamiento', 'discos', 'discos duros', 'discos rigidos', 'discos solidos', 'discos ssd', 'ssd', 'hdd', 'nvme'],
+  almacenamiento: ['almacenamiento', 'discos', 'discos duros', 'discos rigidos', 'discos solidos', 'discos ssd', 'discos hdd', 'discos m.2', 'discos nvme', 'ssd', 'hdd', 'nvme'],
   cooler: ['cooler', 'coolers', 'refrigeracion', 'refrigeracion liquida', 'coolers de cpu', 'disipadores'],
 };
 const familiaPorNombre = new Map(

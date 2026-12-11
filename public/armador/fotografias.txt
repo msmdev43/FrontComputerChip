@@ -1,0 +1,34 @@
+ComputerChip · Vista fotográfica del armador
+
+Las imágenes de referencia representan familias de componentes. El acabado blanco o negro es orientativo. Las variantes de disipadores y carcasas incluyen ajustes digitales de color. Cada obra derivada con licencia CC BY-SA 4.0 se distribuye bajo esa misma licencia.
+Licencia: https://creativecommons.org/licenses/by-sa/4.0/
+
+Placa madre · Ilya Plekhanov · ASRock AB350M Pro4 01 · CC BY-SA 4.0
+Rectificación de perspectiva, encuadre, ajuste del acabado y conversión a WebP.
+https://commons.wikimedia.org/wiki/File:ASRock_AB350M_Pro4_01.jpg
+
+RAM · ElooKoN · RAM Module (SDRAM-DDR4) · CC BY-SA 4.0
+Recorte de fondo, rotación, dos acabados de referencia y conversión a WebP.
+https://commons.wikimedia.org/wiki/File:RAM_Module_(SDRAM-DDR4).jpg
+
+Almacenamiento · Jacek Halicki · 2023 Napęd Samsung 970 EVO Plus 250GB (1) · CC BY-SA 4.0
+Encuadre, ajuste de tamaño y conversión a WebP.
+https://commons.wikimedia.org/wiki/File:2023_Nap%C4%99d_Samsung_970_EVO_Plus_250GB_(1).jpg
+
+Refrigeración · Hannes Grobe · CPU-cooler-10 hg · CC BY-SA 4.0
+Recorte, ajuste de carcasa y conversión a WebP.
+https://commons.wikimedia.org/wiki/File:CPU-cooler-10_hg.jpg
+
+Procesador · FritzchensFritz · AMD Ryzen 5 3600 · CC0
+Recorte y conversión a WebP.
+https://flickr.com/photos/130561288@N04/48258240636
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Gabinetes · Recortes de las dos referencias entregadas para la maqueta.
+Fuente · Derivada de una foto de catálogo del proyecto.
+
+Placa de video · PantheraLeo1359531 · MSI GeForce RTX 2080 VENTUS OC DSC6358 · CC BY 4.0
+Recorte de la vista lateral, rotación, dos acabados de referencia y conversión a WebP.
+https://commons.wikimedia.org/wiki/File:MSI_GeForce_RTX_2080_VENTUS_OC_DSC6358.jpg
+https://creativecommons.org/licenses/by/4.0/
+Mascota · Logotipo y recorte de una pata de la ilustración de ComputerChip.

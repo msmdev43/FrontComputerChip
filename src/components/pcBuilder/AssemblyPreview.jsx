@@ -1,101 +1,78 @@
-import { useLayoutEffect, useRef, useState } from 'react';
-import { FiMaximize2, FiLayers } from 'react-icons/fi';
+import { useState } from 'react';
+import { FiMaximize2 } from 'react-icons/fi';
 import ShopDialog from '../ShopDialog';
-import { getFamiliaArmado } from '../UI/categoriasMeta';
-import { assemblyLayers, SCENE_WIDTH, SCENE_HEIGHT } from './drawAssembly';
+import cat from '../../assets/LogoComputerChip.png';
+import { productFinish, steps } from './builderCatalog';
 import '../../styles/components/AssemblyPreview.css';
 
-function Layer({ family, powered }) {
-  const canvasRef = useRef(null);
-  useLayoutEffect(() => {
-    const canvas = canvasRef.current;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-    const scale = canvas.width / SCENE_WIDTH;
-    ctx.setTransform(scale, 0, 0, scale, 0, 0);
-    ctx.clearRect(0, 0, SCENE_WIDTH, SCENE_HEIGHT);
-    ctx.lineJoin = 'round';
-    assemblyLayers[family](ctx, powered);
-  }, [family, powered]);
+const path = '/armador/';
+const modelPhotos = import.meta.glob('../../assets/armador/modelos/*/*.webp', {
+  eager: true, import: 'default', query: '?url',
+});
+const modelPhoto = (family, product) =>
+  product && modelPhotos[`../../assets/armador/modelos/${family}/${product.id}.webp`];
+// Posiciones en el encuadre común de los dos chasis, en porcentajes.
+const mounts = [
+  ['motherboard', 8, 12, 57, 56], ['procesador', 31.3, 28.2, 10.4, 10],
+  ['ram', 49, 17, 5.6, 29], ['almacenamiento', 16, 48.6, 22, 4.5],
+  ['cooler', 25, 22, 23, 23], ['gpu', 5.5, 54.5, 74, 10], ['fuente', 6.6, 75, 28, 15],
+];
+const common = new Set(['procesador', 'almacenamiento']);
 
-  return <canvas ref={canvasRef} width={SCENE_WIDTH * 2} height={SCENE_HEIGHT * 2}
-    className="assembly__layer" aria-hidden="true" />;
-}
-
-function Scene({ groups, extras, exploded }) {
-  return (
-    <div className="assembly__stage" aria-hidden="true">
-      <div className="assembly__drawing" data-exploded={exploded}>
-        {Object.keys(assemblyLayers).map(family => {
-          const products = groups.get(family);
-          if (family === 'guide' ? groups.has('gabinete') : !products) return null;
-          const signature = products?.map(product => product.id).join('-') || 'guide';
-          return <div className="assembly__part" data-part={family} key={family}>
-            <Layer family={family} powered={family === 'gabinete' && groups.has('fuente')} key={signature} />
-          </div>;
-        })}
-      </div>
-      {extras.length > 0 && <div className="assembly__extras">
-        {extras.slice(-3).map(({ category, product }) => <img key={category.id + '-' + product.id}
-          src={product.imagen} alt="" title={product.nombre} />)}
-        {extras.length > 3 && <span>+{extras.length - 3}</span>}
+function Scene({ selection, finish, last, spread = false, animatePaw = true }) {
+  const caseFinish = productFinish(selection.gabinete) || finish;
+  const target = mounts.find(([id]) => id === last?.family);
+  const left = target ? target[1] + target[3] / 2 : 73;
+  const top = target ? target[2] + target[4] / 2 : 82;
+  return <div className="pc-scene" aria-hidden="true">
+    <div className={'pc-stack' + (spread ? ' pc-stack--open' : '')}>
+      <img className="pc-shell" src={modelPhoto('gabinete', selection.gabinete) || path + 'chasis-' + caseFinish + '.webp'} alt="" />
+      {mounts.map(([id, x, y, w, h]) => {
+        const product = selection[id];
+        if (!product) return null;
+        const tone = productFinish(product) || finish;
+        const file = common.has(id) ? id : id + '-' + tone;
+        return <div className={'pc-mount pc-mount--' + id} key={id}
+          style={{ left: x + '%', top: y + '%', width: w + '%', height: h + '%' }}>
+          <img key={product.id} src={modelPhoto(id, product) || path + file + '.webp'} alt="" />
+        </div>;
+      })}
+      {animatePaw && last && <div className="pc-installer" key={last.seq} style={{ left: left + '%', top: top + '%' }}>
+        <img className="pc-installer__face" src={cat} alt="" />
+        <img className="pc-paw" src={path + 'patita.webp'} alt="" />
       </div>}
     </div>
-  );
+  </div>;
 }
 
-export default function AssemblyPreview({ categorias, seleccion, ultimoCambio }) {
-  const [exploded, setExploded] = useState(false);
-  const [enlarged, setEnlarged] = useState(false);
-  const groups = new Map();
-  const entries = [];
-  for (const category of categorias) {
-    const product = seleccion[category.id];
-    if (!product) continue;
-    const family = getFamiliaArmado(category.nombre);
-    entries.push({ category, product, family });
-    if (family) {
-      if (!groups.has(family)) groups.set(family, []);
-      groups.get(family).push(product);
-    }
-  }
-  const extras = entries.filter(entry => !entry.family);
-  const hasParts = groups.size > 0;
-  const showExploded = hasParts && exploded;
-  const lastCategory = categorias.find(cat => cat.id === ultimoCambio?.categoriaId);
-  const additional = ultimoCambio && !ultimoCambio.quitado && !getFamiliaArmado(lastCategory?.nombre);
-  const caption = ultimoCambio?.quitado ? 'Quitaste del armado' : additional ? 'Selección adicional' : lastCategory?.nombre;
-  const toggle = <button type="button" className="assembly__toggle"
-    aria-pressed={showExploded} onClick={() => setExploded(!showExploded)} disabled={!hasParts}>
-    <FiLayers aria-hidden="true" /> Despiece
-  </button>;
-
-  return (
-    <section className="assembly" aria-label="Vista del armado">
-      <button className="assembly__open" type="button" aria-label="Ampliar vista del armado" onClick={() => setEnlarged(true)}>
-        <Scene groups={groups} extras={extras} exploded={showExploded} />
-        <span className="assembly__expand"><FiMaximize2 aria-hidden="true" /></span>
-      </button>
-      <div className="assembly__controls">
-        <h2>Tu armado</h2>
-        <div className="assembly__caption" role="status" aria-atomic="true">
-          {ultimoCambio ? <>
-            <small>{caption}</small>
-            <span title={ultimoCambio.nombre}>{ultimoCambio.nombre}</span>
-          </> : <span>Elegí un componente para verlo en el armado.</span>}
-        </div>
-        {toggle}
-      </div>
-      {enlarged && <ShopDialog title="Vista del armado" className="assembly-dialog" onDismiss={() => setEnlarged(false)}>
-        <Scene groups={groups} extras={extras} exploded={showExploded} />
-        <div className="assembly-dialog__actions"><p>Ilustración por tipo de componente.</p>{toggle}</div>
-        {entries.length > 0 && <ul className="assembly-dialog__list">
-          {entries.map(({ category, product, family }) => <li key={category.id}>
-            <img src={product.imagen} alt="" />
-            <div><small>{category.nombre}{!family && ' · Adicional'}</small><strong>{product.nombre}</strong></div>
-          </li>)}
-        </ul>}
-      </ShopDialog>}
-    </section>
-  );
+export default function AssemblyPreview({ selection, last, expanded, setExpanded }) {
+  const [finish, setFinish] = useState('negro');
+  const [spread, setSpread] = useState(false);
+  const controls = <fieldset className="pc-finishes">
+    <legend>Acabado de referencia</legend>
+    <div>{['negro', 'blanco'].map(tone => <button type="button" key={tone}
+      aria-pressed={tone === finish} onClick={() => setFinish(tone)}>
+      <i className={'pc-swatch pc-swatch--' + tone} aria-hidden="true" />{tone === 'negro' ? 'Negro' : 'Blanco'}
+    </button>)}</div>
+  </fieldset>;
+  return <section className="pc-studio" aria-label="Vista de tu armado">
+    <header className="pc-studio__head"><h2>Tu armado</h2>
+      <button className="pc-zoom" type="button" onClick={() => setExpanded(true)} aria-label="Ampliar armado"><FiMaximize2 /></button>
+    </header>
+    <Scene selection={selection} finish={finish} last={last} />
+    <div className="pc-studio__bar">{controls}<img src={cat} alt="" className="pc-studio__cat" /></div>
+    {expanded && <ShopDialog title="Tu armado" onDismiss={() => setExpanded(false)} className="build-view">
+      <Scene selection={selection} finish={finish} spread={spread} animatePaw={false} />
+      <div className="pc-view-tools">{controls}<button className="build-text-button" type="button"
+        aria-pressed={spread} disabled={!mounts.some(([id]) => selection[id])}
+        onClick={() => setSpread(!spread)}>Separar piezas</button></div>
+      <p>Vista fotográfica de referencia. Si el producto indica su color, se respeta en el armado.</p>
+      {Object.keys(selection).length > 0 && <details className="pc-view-parts"><summary>Piezas elegidas</summary>
+        <ul>{steps.filter(step => selection[step.id]).map(step =>
+          <li key={step.id}><strong>{step.label}</strong> · {selection[step.id].nombre}</li>
+        )}</ul>
+      </details>}
+      <a href="/armador/fotografias.txt" target="_blank" rel="noreferrer">Créditos de las fotografías</a>
+    </ShopDialog>}
+  </section>;
 }

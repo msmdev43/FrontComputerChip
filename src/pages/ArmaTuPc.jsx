@@ -1,333 +1,114 @@
+import { useEffect, useState } from 'react';
+import { FiArrowRight, FiChevronRight, FiMinus } from 'react-icons/fi';
+import { BsGpuCard } from 'react-icons/bs';
+import { LuCpu, LuCircuitBoard, LuMemoryStick, LuHardDrive, LuPlugZap, LuPcCase, LuFan } from 'react-icons/lu';
 import { useCart } from '../context/CartContext';
 import { featureFlags } from '../config/featureFlags';
-import { normalizeProduct, getProductPricing } from '../utils/productUtils';
-import CompatibilidadAlert from '../components/UI/CompatibilidadAlert';
-import { useState, useEffect, useMemo } from 'react';
 import { categoriaService } from '../services/categoriaService';
-import { marcaService } from '../services/marcaService';
-import { productoService } from '../services/productoService';
-import CategoriaSelector from '../components/UI/CategoriaSelector';
+import { getProductPricing } from '../utils/productUtils';
 import AssemblyPreview from '../components/pcBuilder/AssemblyPreview';
-import BarraProgreso from '../components/UI/BarraProgreso';
-import ResumenBuild from '../components/UI/ResumenBuild';
-import { getCategoriaMeta } from '../components/UI/categoriasMeta';
+import PartsPicker from '../components/pcBuilder/PartsPicker';
+import { availableSteps, priceText } from '../components/pcBuilder/builderCatalog';
+import CompatibilidadAlert from '../components/UI/CompatibilidadAlert';
 import '../styles/armaTuPc.css';
 
-const formatPrecio = (v) =>
-  v != null ? `$${Number(v).toLocaleString('es-AR')}` : '—';
+const icons = { procesador: LuCpu, motherboard: LuCircuitBoard, ram: LuMemoryStick,
+  almacenamiento: LuHardDrive, gpu: BsGpuCard, fuente: LuPlugZap, gabinete: LuPcCase, cooler: LuFan };
 
-const PROXIMAMENTE = !featureFlags.pcBuilder;
-
-export default function ArmaTuPc() {
+function Builder() {
   const { addManyToCart } = useCart();
-  // -------- Estado --------
-  const [categorias, setCategorias] = useState([]);
-  const [marcas, setMarcas] = useState([]);
-  const [categoriaActivaId, setCategoriaActivaId] = useState(null);
-  const [marcaActivaId, setMarcaActivaId] = useState(null);
-  const [productosCategoria, setProductosCategoria] = useState([]);
-  const [seleccion, setSeleccion] = useState({});
-  const [ultimoCambio, setUltimoCambio] = useState(null);
-  const [loadingCats, setLoadingCats] = useState(true);
-  const [loadingProds, setLoadingProds] = useState(false);
-  const [error, setError] = useState(null);
+  const [catalog, setCatalog] = useState({ status: 'loading', steps: [] });
+  const [attempt, setAttempt] = useState(0);
+  const [openStep, setOpenStep] = useState(null);
+  const [selection, setSelection] = useState({});
+  const [expanded, setExpanded] = useState(false);
+  const [last, setLast] = useState(null);
+  const [announcement, setAnnouncement] = useState('');
 
-  // -------- 1) Categorías + marcas --------
   useEffect(() => {
-    if (PROXIMAMENTE) return;
-    const cargar = async () => {
-      try {
-        setLoadingCats(true);
-        const [cats, mrcs] = await Promise.all([
-          categoriaService.getAll(),
-          marcaService.getAll(),
-        ]);
-        const active = cats.filter(category => !category.deletedAt);
-        setCategorias(active);
-        setMarcas(mrcs.filter(brand => !brand.deletedAt));
-        if (active.length) setCategoriaActivaId(active[0].id);
-      } catch (err) {
-        setError('No se pudieron cargar los datos iniciales');
-        console.error('[ArmaTuPc]', err);
-      } finally {
-        setLoadingCats(false);
-      }
-    };
-    cargar();
-  }, []);
-
-  // -------- 2) Productos de la categoría activa --------
-  useEffect(() => {
-    if (!categoriaActivaId) return;
     let active = true;
-    const cargarProductos = async () => {
-      try {
-        setLoadingProds(true);
-        setError(null);
-        const data = await productoService.getByCategoria(categoriaActivaId);
-        if (!active) return;
-        setProductosCategoria(data.filter(product => !product.deletedAt).map(product => {
-          const normalized = normalizeProduct(product);
-          return { ...normalized, isOnSale: !!normalized.oferta };
-        }));
-      } catch (err) {
-        if (!active) return;
-        setError('No se pudieron cargar los productos');
-        console.error('[ArmaTuPc]', err);
-      } finally {
-        if (active) setLoadingProds(false);
-      }
-    };
-    cargarProductos();
+    categoriaService.getAll()
+      .then(categories => { if (active) setCatalog({ status: 'ready', steps: availableSteps(categories) }); })
+      .catch(() => { if (active) setCatalog({ status: 'error', steps: [] }); });
     return () => { active = false; };
-  }, [categoriaActivaId]);
+  }, [attempt]);
 
-  // -------- Derivados --------
-  const categoriaActiva = categorias.find((c) => c.id === categoriaActivaId);
-  const meta = getCategoriaMeta(categoriaActiva?.nombre);
-
-  const marcasDisponibles = useMemo(() => {
-    const nombres = new Set();
-    productosCategoria.forEach((p) =>
-      p.marcas?.forEach((n) => nombres.add(n))
-    );
-    return marcas.filter((m) => nombres.has(m.nombre));
-  }, [productosCategoria, marcas]);
-
-  const productosMostrados = useMemo(() => {
-    if (!marcaActivaId) return productosCategoria;
-    const marca = marcas.find((m) => m.id === marcaActivaId);
-    if (!marca) return productosCategoria;
-    return productosCategoria.filter((p) => p.marcas?.includes(marca.nombre));
-  }, [productosCategoria, marcaActivaId, marcas]);
-
-  const completados = Object.values(seleccion).filter(Boolean).length;
-
-  // -------- Handlers --------
-  const handleActivarCategoria = (catId) => {
-    setCategoriaActivaId(catId);
-    setMarcaActivaId(null);
-  };
-
-  const handleSeleccionar = (producto) => {
-    if (seleccion[categoriaActivaId]?.id === producto.id) return;
-    setUltimoCambio({ categoriaId: categoriaActivaId, nombre: producto.nombre, quitado: false });
-    setSeleccion((prev) => ({
-      ...prev,
-      [categoriaActivaId]: producto,
-    }));
-  };
-
-  const handleQuitar = (catId) => {
-    setUltimoCambio({ categoriaId: catId, nombre: seleccion[catId].nombre, quitado: true });
-    setSeleccion((prev) => {
-      const copia = { ...prev };
-      delete copia[catId];
-      return copia;
+  const chosen = Object.values(selection);
+  const total = chosen.reduce((sum, product) => sum + getProductPricing(product).price, 0);
+  function select(product) {
+    const family = openStep?.id;
+    if (!family) return;
+    if (selection[family]?.id !== product.id) {
+      // Un producto publicado en dos familias se cobra una sola vez.
+      setSelection(previous => ({
+        ...Object.fromEntries(Object.entries(previous).filter(([, item]) => item.id !== product.id)),
+        [family]: product,
+      }));
+      setLast(previous => ({ family, seq: (previous?.seq ?? 0) + 1 }));
+      setAnnouncement(product.nombre + ' agregado al armado.');
+    }
+    setOpenStep(null);
+  }
+  function remove(step) {
+    setAnnouncement('Quitaste ' + selection[step.id].nombre + ' del armado.');
+    setSelection(previous => {
+      const next = { ...previous };
+      delete next[step.id];
+      return next;
     });
-  };
-
-  const handleAgregarAlCarrito = () => {
-    addManyToCart([...new Map(Object.values(seleccion).filter(Boolean).map(product => [product.id, product])).values()]);
-  };
-
-  // -------- Render --------
-  if (loadingCats && !PROXIMAMENTE) return <p className="atp__estado">Cargando...</p>;
-  if (error && categorias.length === 0)
-    return <p className="atp__estado atp__estado--error">{error}</p>;
-
-  if (PROXIMAMENTE) {
-    return (
-      <section className="atp-proximamente">
-        <div className="atp-proximamente__card">
-          <span className="atp-proximamente__icono" aria-hidden>🚧</span>
-          <h1>Armá tu PC</h1>
-          <p className="atp-proximamente__badge">Próximamente</p>
-          <p className="atp-proximamente__texto">
-            Estamos trabajando para que puedas armar tu equipo componente por
-            componente con validación de compatibilidad en tiempo real.
-          </p>
-        </div>
-      </section>
-    );
   }
 
-  return (
-    <section className="atp">
-      {/* HEADER */}
-      <header className="atp__header">
-        <div className="atp__header-top">
-          <h1>Armá tu PC</h1>
-        </div>
-        <div className="atp__header-progreso">
-          <BarraProgreso actual={completados} total={categorias.length} />
-        </div>
-      </header>
-
-      {/* LAYOUT: sidebar iconos | contenido | resumen */}
-      <div className="atp__layout">
-        {/* ===== SIDEBAR ===== */}
-        <aside className="atp__sidebar-iconos">
-          {categorias.map((cat) => {
-            const catMeta = getCategoriaMeta(cat.nombre);
-            return (
-              <CategoriaSelector
-                key={cat.id}
-                categoria={{ ...cat, ...catMeta }}
-                activa={categoriaActivaId === cat.id}
-                productoSeleccionado={seleccion[cat.id] || null}
-                onActivar={() => handleActivarCategoria(cat.id)}
-              />
-            );
-          })}
-        </aside>
-
-        {/* ===== CONTENIDO ===== */}
-        <main className="atp__contenido">
-          {categorias.length > 0 && (
-            <AssemblyPreview categorias={categorias} seleccion={seleccion} ultimoCambio={ultimoCambio} />
-          )}
-          <header className="atp__cat-header">
-            <h2>{categoriaActiva ? `Elegí tu ${categoriaActiva.nombre}` : 'Todavía no hay categorías disponibles'}</h2>
-          </header>
-
-          {meta.descripcion && (
-            <p className="atp__cat-descripcion">{meta.descripcion}</p>
-          )}
-
-          {/* Filtros de marca */}
-          {marcasDisponibles.length > 0 && (
-            <div className="atp__filtros-marca">
-              <button
-                type="button"
-                className={!marcaActivaId ? 'activo' : ''}
-                onClick={() => setMarcaActivaId(null)}
-              >
-                Todas
+  return <section className="build-page">
+    <header className="build-heading">
+      <h1>Armá tu PC</h1>
+      <p>Elegí las piezas de tu equipo y mirá cómo queda el armado.</p>
+    </header>
+    <div className="build-layout">
+      <AssemblyPreview selection={selection} last={last} expanded={expanded} setExpanded={setExpanded} />
+      <section className="build-config" aria-label="Selección de componentes">
+        <header className="build-config__head"><h2>Componentes</h2>
+          <button className="build-mobile-view" type="button" onClick={() => setExpanded(true)}>Ver armado</button>
+          {catalog.steps.length > 0 && <span>{chosen.length} de {catalog.steps.length}</span>}
+        </header>
+        {catalog.status === 'loading' && <p role="status">Cargando categorías…</p>}
+        {catalog.status === 'error' && <div role="alert">No pudimos cargar las categorías.
+          <button className="build-text-button" onClick={() => { setCatalog({ status:'loading', steps:[] }); setAttempt(n => n+1); }}>Reintentar</button>
+        </div>}
+        {catalog.status === 'ready' && !catalog.steps.length && <p>Todavía no hay categorías de componentes para armar un equipo.</p>}
+        <ol className="build-steps">
+          {catalog.steps.map(step => {
+            const Icon = icons[step.id];
+            const product = selection[step.id];
+            return <li key={step.id} className={product ? 'is-chosen' : ''}>
+              <button className="build-step" type="button" onClick={() => setOpenStep(step)}
+                aria-label={step.label + (product ? ', cambiar ' + product.nombre : ', elegir componente')}>
+                <span className="build-step__icon"><Icon aria-hidden="true" /></span>
+                <span className="build-step__name"><strong>{step.label}</strong>
+                  {product && <small>{product.nombre}</small>}</span>
+                {product ? <span className="build-step__price">{priceText(getProductPricing(product).price)}</span> : <FiChevronRight className="build-step__chevron" aria-hidden="true" />}
               </button>
-              {marcasDisponibles.map((m) => (
-                <button
-                  key={m.id}
-                  type="button"
-                  className={marcaActivaId === m.id ? 'activo' : ''}
-                  onClick={() =>
-                    setMarcaActivaId(marcaActivaId === m.id ? null : m.id)
-                  }
-                >
-                  {m.nombre}
-                </button>
-              ))}
-            </div>
-          )}
+              {product && <button className="build-remove" aria-label={'Quitar ' + product.nombre}
+                type="button" onClick={() => remove(step)}><FiMinus aria-hidden="true" /></button>}
+            </li>;
+          })}
+        </ol>
+        <footer className="build-total"><div><span>Total del armado</span><strong>{priceText(total)}</strong></div>
+          <button type="button" disabled={!chosen.length} onClick={() => addManyToCart(chosen)}>
+            Agregar al carrito <FiArrowRight aria-hidden="true" />
+          </button>
+        </footer>
+      </section>
+    </div>
+    <div className="build-sr" role="status" aria-atomic="true">{announcement}</div>
+    {chosen.length >= 2 && <details className="build-compat">
+      <summary>Comparar atributos de las piezas</summary>
+      <CompatibilidadAlert products={chosen} />
+    </details>}
+    {openStep && <PartsPicker key={openStep.id} step={openStep} selected={selection[openStep.id]}
+      onSelect={select} onClose={() => setOpenStep(null)} />}
+  </section>;
+}
 
-          {/* Grilla de productos */}
-          {error ? (
-            <p role="alert" className="atp__estado atp__estado--error">{error}</p>
-          ) : loadingProds ? (
-            <p className="atp__estado">Cargando productos...</p>
-          ) : productosMostrados.length === 0 ? (
-            <p className="atp__estado">
-              No hay productos disponibles
-              {marcaActivaId ? ' para esta marca' : ''}.
-            </p>
-          ) : (
-            <div className="atp__grid">
-              {productosMostrados.map((prod) => {
-                const esSeleccionado =
-                  seleccion[categoriaActivaId]?.id === prod.id;
-                const imagen =
-                  prod.imagen || '/images/product-placeholder.webp';
-                const precioFinal = getProductPricing(prod).price;
-
-                return (
-                  <article
-                    key={prod.id}
-                    className={`producto-card ${
-                      esSeleccionado ? 'producto-card--sel' : ''
-                    } ${!prod.stock ? 'producto-card--no-stock' : ''}`}
-                    onClick={() => prod.stock && handleSeleccionar(prod)}
-                    role="button"
-                    aria-pressed={esSeleccionado}
-                    aria-disabled={!prod.stock}
-                    tabIndex={prod.stock ? 0 : -1}
-                    onKeyDown={(e) => {
-                      if ((e.key === 'Enter' || e.key === ' ') && prod.stock) {
-                        e.preventDefault();
-                        handleSeleccionar(prod);
-                      }
-                    }}
-                  >
-                    {/* Badge descuento */}
-                    {prod.isOnSale && prod.descuentoPorcentaje > 0 && (
-                      <span className="producto-card__badge">
-                        -{prod.descuentoPorcentaje}%
-                      </span>
-                    )}
-
-                    {/* Imagen */}
-                    <div className="producto-card__imagen">
-                      <img src={imagen} alt={prod.nombre} loading="lazy" />
-                    </div>
-
-                    {/* Info */}
-                    <div className="producto-card__body">
-                      <div className="producto-card__titulo">
-                        <h3>{prod.nombre}</h3>
-                      </div>
-
-                      {prod.marcas?.length > 0 && (
-                        <p className="producto-card__marcas">
-                          {prod.marcas.join(' · ')}
-                        </p>
-                      )}
-
-                      <div className="producto-card__precios">
-                        {prod.isOnSale ? (
-                          <>
-                            <span className="producto-card__precio-tachado">
-                              {formatPrecio(prod.precio)}
-                            </span>
-                            <span className="producto-card__precio">
-                              {formatPrecio(precioFinal)}
-                            </span>
-                          </>
-                        ) : (
-                          <span className="producto-card__precio">
-                            {formatPrecio(precioFinal)}
-                          </span>
-                        )}
-                      </div>
-
-                      <div className="producto-card__meta">
-                        {prod.stock ? (
-                          <span className="producto-card__ok">✓ Disponible</span>
-                        ) : (
-                          <span className="producto-card__no">Sin stock</span>
-                        )}
-                        {prod.envioGratis && (
-                          <span className="producto-card__envio">
-                            🚚 Envío gratis
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-          )}
-        </main>
-
-        {/* ===== RESUMEN ===== */}
-        <ResumenBuild
-          categorias={categorias}
-          seleccion={seleccion}
-          getIcono={(nombre) => getCategoriaMeta(nombre).icono}
-          onQuitar={handleQuitar}
-          onAgregarAlCarrito={handleAgregarAlCarrito}
-        />
-        <CompatibilidadAlert products={[...new Map(Object.values(seleccion).filter(Boolean).map(product => [product.id, product])).values()]} />
-      </div>
-    </section>
-  );
+export default function ArmaTuPc() {
+  return featureFlags.pcBuilder ? <Builder /> : <section className="build-page"><h1>Armá tu PC</h1><p>Próximamente</p></section>;
 }
