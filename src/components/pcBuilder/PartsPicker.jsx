@@ -40,7 +40,6 @@ export default function PartsPicker({
 
   useEffect(() => {
     if (step.id === 'plataforma') {
-      setLoad({ status: 'ready', items: [] });
       return;
     }
 
@@ -69,6 +68,7 @@ export default function PartsPicker({
   }, [step, retry]);
 
   // La plataforma es una selección, no una categoría de productos.
+  
   if (step.id === 'plataforma') {
     return (
       <ShopDialog
@@ -78,7 +78,7 @@ export default function PartsPicker({
       >
         <p>Seleccioná la marca de procesador que tendrá tu PC.</p>
 
-        <div className="build-options build-platform-options">
+        <div className="build-platform-grid">
           {PLATFORMS.map(value => {
             const picked = selected === value;
 
@@ -86,23 +86,22 @@ export default function PartsPicker({
               <button
                 key={value}
                 type="button"
-                className="build-option"
+                className={
+                  'build-platform-card' + (picked ? ' is-selected' : '')
+                }
                 aria-pressed={picked}
                 onClick={() => onSelectPlatform(value)}
               >
-                <span className="build-option__info">
-                  <strong>{value}</strong>
-                  <small>
-                    {value === 'AMD'
-                      ? 'Plataforma AMD'
-                      : 'Plataforma INTEL'}
-                  </small>
-                </span>
+                <img
+                  src={`/armador/${value === 'AMD' ? 'amd_logo.png' : 'intel_logo.png'}`}
+                  alt={`Logo ${value}`}
+                />
 
-                {picked
-                  ? <FiCheck aria-hidden="true" />
-                  : <FiPlus aria-hidden="true" />
-                }
+                {picked && (
+                  <span className="build-platform-check">
+                    <FiCheck aria-hidden="true" />
+                  </span>
+                )}
               </button>
             );
           })}
