@@ -9,14 +9,23 @@ const ARMADOR_PATH = '/armador/';
 
 const imageFile = filename => ARMADOR_PATH + filename;
 
-// Primero busca una fotografía propia del producto por ID.
-function productPhoto(product) {
-  if (!product?.id) return null;
+// El catálogo puede tener un recorte por modelo o solo la foto de su familia.
+const modelPhotos = import.meta.glob('../../assets/armador/modelos/*/*.{webp,png}', {
+  eager: true, import: 'default', query: '?url',
+});
+const publicPhotos = new Set(Object.keys(import.meta.glob('/public/armador/*.{webp,png}', {
+  query: '?url',
+})));
 
-  return (
-    imageFile(`${product.id}.webp`) ||
-    imageFile(`${product.id}.png`)
-  );
+function productPhoto(family, product) {
+  if (product?.id == null) return null;
+  for (const extension of ['webp', 'png']) {
+    const filename = product.id + '.' + extension;
+    const model = modelPhotos[`../../assets/armador/modelos/${family}/${filename}`];
+    if (model) return model;
+    if (publicPhotos.has('/public/armador/' + filename)) return imageFile(filename);
+  }
+  return null;
 }
 
 // Reúne nombre, atributos y especificaciones para detectar variantes.
@@ -92,11 +101,13 @@ function referencePhoto(family, product, finish, platform) {
   }
 }
 
-function modelPhoto(family, product, finish, platform) {
-  return (
-    productPhoto(product) ||
-    referencePhoto(family, product, finish, platform)
-  );
+function PartImage({ family, product, finish, platform, className }) {
+  const reference = referencePhoto(family, product, finish, platform);
+  const model = productPhoto(family, product);
+  const [failed, setFailed] = useState(null);
+  const src = model && failed !== model ? model : reference;
+  return <img className={className} src={src} alt=""
+    onError={src === model ? () => setFailed(model) : undefined} />;
 }
 
 // Posiciones en el encuadre común de los dos chasis, en porcentajes.
@@ -131,14 +142,8 @@ function Scene({
   return (
     <div className="pc-scene" aria-hidden="true">
       <div className={'pc-stack' + (spread ? ' pc-stack--open' : '')}>
-        <img
-          className="pc-shell"
-          src={
-            modelPhoto('gabinete', selection.gabinete, caseFinish, platform) ||
-            imageFile(`chasis-${caseFinish}.webp`)
-          }
-          alt=""
-        />
+        <PartImage className="pc-shell" family="gabinete" product={selection.gabinete}
+          finish={caseFinish} platform={platform} />
 
         {mounts.map(([id, x, y, w, h]) => {
           const product = selection[id];
@@ -146,10 +151,6 @@ function Scene({
           if (!product) return null;
 
           const tone = productFinish(product) || finish;
-
-          const src = modelPhoto(id, product, tone, platform);
-
-          if (!src) return null;
 
           return (
             <div
@@ -162,7 +163,7 @@ function Scene({
                 height: h + '%',
               }}
             >
-              <img src={src} alt="" />
+              <PartImage family={id} product={product} finish={tone} platform={platform} />
             </div>
           );
         })}
@@ -326,14 +327,6 @@ export default function AssemblyPreview({
               </ul>
             </details>
           )}
-
-          <a
-            href="/armador/fotografias.txt"
-            target="_blank"
-            rel="noreferrer"
-          >
-            Créditos de las fotografías
-          </a>
         </ShopDialog>
       )}
     </section>
