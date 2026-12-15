@@ -5,6 +5,7 @@ import { FiCheck, FiPlus } from 'react-icons/fi';
 import { productoService } from '../../services/productoService';
 import { getProductPricing, normalizeText } from '../../utils/productUtils';
 
+import { coversLoad } from './power';
 import { builderProducts, priceText } from './builderCatalog';
 import ShopDialog from '../ShopDialog';
 
@@ -24,6 +25,7 @@ const productMatchesPlatform = (product, platform) => {
 
 export default function PartsPicker({
   step,
+  power,
   selected,
   platform,
   onSelect,
@@ -110,13 +112,18 @@ export default function PartsPicker({
     );
   }
 
+  const isSupply = step.id === 'fuente';
+  const eligible = isSupply
+    ? load.items.filter(item => coversLoad(item, power.watts))
+    : load.items;
+
   const brands = [
-    ...new Set(load.items.flatMap(item => item.marcas || []))
+    ...new Set(eligible.flatMap(item => item.marcas || []))
   ].sort();
 
   const requiresPlatform = ['motherboard', 'procesador'].includes(step.id);
 
-  const filteredItems = load.items.filter(item => {
+  const filteredItems = eligible.filter(item => {
     const matchesBrand = !brand || item.marcas?.includes(brand);
 
     const matchesPlatform =
@@ -133,6 +140,13 @@ export default function PartsPicker({
       onDismiss={onClose}
       className="build-picker"
     >
+      {isSupply && (
+        <p>Consumo {power.missing ? 'parcial' : 'estimado'}: <strong>{power.watts} W</strong>.
+          {' '}Solo se muestran fuentes con potencia informada que cubren ese valor.
+          {power.missing > 0 && ' Faltan datos de consumo. Verificá la potencia antes de comprar.'}
+        </p>
+      )}
+
       {requiresPlatform && !platform && (
         <p role="alert">
           Primero tenés que seleccionar una plataforma AMD o INTEL.
@@ -186,7 +200,9 @@ export default function PartsPicker({
 
       {load.status === 'ready' && !filteredItems.length && (
         <p>
-          {requiresPlatform && !platform
+          {isSupply && !eligible.length
+            ? 'No hay fuentes con potencia informada suficiente para este armado.'
+            : requiresPlatform && !platform
             ? 'Seleccioná una plataforma para ver los productos compatibles.'
             : 'No hay productos disponibles para esta selección.'}
         </p>
@@ -219,6 +235,9 @@ export default function PartsPicker({
                   {priceText(price.price)}
                 </span>
 
+                {isSupply
+                  ? <small>Potencia · {item.potenciaWatts} W</small>
+                  : item.consumoWatts != null && <small>Consumo · {item.consumoWatts} W</small>}
                 {!item.stock && <small>Sin stock</small>}
               </span>
 

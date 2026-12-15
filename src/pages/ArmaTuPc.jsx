@@ -19,6 +19,7 @@ import { categoriaService } from '../services/categoriaService';
 import { getProductPricing, normalizeText } from '../utils/productUtils';
 
 import AssemblyPreview from '../components/pcBuilder/AssemblyPreview';
+import { powerSummary } from '../components/pcBuilder/power';
 import PartsPicker from '../components/pcBuilder/PartsPicker';
 import { availableSteps, priceText } from '../components/pcBuilder/builderCatalog';
 
@@ -89,6 +90,7 @@ function Builder() {
     };
   }, [attempt]);
 
+  const power = powerSummary(selection);
   const chosen = Object.values(selection);
 
   const total = chosen.reduce(
@@ -311,6 +313,16 @@ function Builder() {
             })}
           </ol>
 
+          <div className="build-power" role="status">
+            <div><LuPlugZap aria-hidden="true" />
+              <span>Consumo {power.missing ? 'parcial' : 'estimado'}</span>
+              <strong>{power.watts} W</strong>
+            </div>
+            {power.missing > 0 && <small>Falta el consumo de {power.missing === 1 ? 'una pieza' : power.missing + ' piezas'}. Verificá la potencia antes de comprar.</small>}
+            {selection.fuente && <small>Fuente elegida · {selection.fuente.potenciaWatts} W</small>}
+            {power.insufficient && <strong>La fuente quedó corta. Cambiala por una de al menos {power.watts} W o quitala del armado.</strong>}
+          </div>
+
           <footer className="build-total">
             <div>
               <span>Total del armado</span>
@@ -319,7 +331,7 @@ function Builder() {
 
             <button
               type="button"
-              disabled={!chosen.length}
+              disabled={!chosen.length || power.insufficient}
               onClick={() => addManyToCart(chosen)}
             >
               Agregar al carrito
@@ -344,6 +356,7 @@ function Builder() {
         <PartsPicker
           key={openStep.id}
           step={openStep}
+          power={power}
           selected={
             openStep.id === 'plataforma'
               ? platform

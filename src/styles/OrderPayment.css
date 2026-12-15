@@ -1,0 +1,42 @@
+.cc-pay {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .65rem;
+  margin-block: 1rem; padding: 1rem; border-radius: 12px;
+  border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+  background: color-mix(in srgb, currentColor 4%, transparent);
+  text-align: left; font-size: .93rem; line-height: 1.5; overflow-wrap: anywhere;
+}
+.cc-pay :is(p,strong,label) { flex-basis: 100%; margin: 0; }
+.cc-pay :is(button,a,input) {
+  color: inherit; background: transparent; border: 1px solid currentColor; padding: .6rem .85rem;
+  border-radius: 8px; font: inherit; cursor: pointer; min-height: 44px; text-decoration: none;
+}
+.cc-pay input { display: block; width: 100%; box-sizing: border-box; cursor: text; }
+.cc-pay .cc-pay-primary { background: #0759bd; color: white; border-color: transparent; font-weight: 600; }
+.cc-pay button:disabled { cursor: wait; opacity: .65; }
+.cc-pay :is(button,a):hover { text-decoration: underline; }
+.cc-pay [role=alert] { font-weight: 650; }
+@media(max-width: 520px) { .cc-pay :is(button,a) { width: 100%; text-align: center; } }
+.cc-orders-page .cc-order-dialog .cc-pay { margin: 1rem; }
+@media(max-width: 1000px) {
+  .cc-orders-page.cc-admin-ui :is(.admin-main,.admin-content,.admin-page-content,.table-container) { min-width: 0; max-width: 100%; }
+  .cc-orders-page.cc-admin-ui .table-container .admin-table,
+  .cc-orders-page.cc-admin-ui .admin-table tbody { display: block; min-width: 0; width: 100%; }
+  .cc-orders-page.cc-admin-ui .admin-table thead { position: absolute; clip-path: inset(50%); height: 1px; overflow: hidden; }
+  .cc-orders-page.cc-admin-ui .admin-table tbody tr { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.6fr); padding: 12px; gap: 8px; border-bottom: 1px solid #434760; }
+  .cc-orders-page.cc-admin-ui .admin-table tbody tr td { display: block; border: 0; padding: 0; white-space: normal; overflow-wrap: anywhere; width: auto; }
+  .cc-orders-page.cc-admin-ui .admin-table td:nth-child(n+5), .cc-orders-page.cc-admin-ui .admin-table td[colspan] { grid-column: 1/-1; }
+  .cc-orders-page.cc-admin-ui .order-actions { flex-wrap: wrap; }
+  .cc-orders-page.cc-admin-ui .order-actions select { flex: 1 1 130px; min-width: 0; }
+  .cc-orders-page.cc-admin-ui .order-actions :is(select,button) { min-height: 44px; }
+}
+@media(max-width: 1000px) {
+  .admin-dashboard.cc-admin-ui.cc-orders-page { display: flex; flex-direction: column; }
+  .admin-dashboard.cc-admin-ui.cc-orders-page > .admin-main { width: 100%; margin-left: 0; flex: 1 1 auto; }
+  .cc-orders-page.cc-admin-ui .order-actions .btn-action-view { width: auto; }
+}
+.cc-pay textarea {
+  display: block; width: 100%; box-sizing: border-box; margin-top: .4rem;
+  padding: .75rem; font: inherit; color: inherit; background: transparent;
+  border: 1px solid currentColor; border-radius: 8px; resize: vertical;
+}
+.cc-pay a { box-sizing: border-box; }

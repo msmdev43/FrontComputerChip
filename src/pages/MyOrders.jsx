@@ -1,3 +1,4 @@
+import OrderPayment from '../components/OrderPayment';
 import { useEffect, useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import ShopDialog from '../components/ShopDialog';
@@ -10,8 +11,12 @@ import { formatPrice } from '../config/currency';
 import { orderStatus } from '../utils/orderUtils';
 import '../styles/Checkout.css';
 
-function OrderDetails({ order, onDismiss }) {
+function OrderDetails({ order, onDismiss, reload }) {
   const [detail, setDetail] = useState(null);
+  const [checking, setChecking] = useState(() => {
+    const params = new URLSearchParams(window.location.search);
+    return Number(params.get('pedido')) === order.id && (params.has('payment_id') || params.has('collection_id'));
+  });
   const [error, setError] = useState('');
   const [attempt, setAttempt] = useState(0);
 
@@ -24,6 +29,31 @@ function OrderDetails({ order, onDismiss }) {
       });
     return () => { active = false; };
   }, [order.id, attempt]);
+
+  useEffect(() => {
+    if (!checking || !detail) return;
+    if (!['POR_PAGAR', 'EN_PROCESO'].includes(detail.estadoPago)) return;
+    let active = true;
+    let timer;
+    let count = 0;
+    async function check() {
+      try {
+        const updated = await customerOrdersService.detail(order.id);
+        if (!active) return;
+        if (updated.estadoPago !== detail.estadoPago || updated.estado !== detail.estado) {
+          setDetail(updated);
+          setChecking(false);
+          reload();
+          return;
+        }
+      } catch { /* Permitir una actualización manual al terminar los reintentos. */ }
+      if (!active) return;
+      if (++count === 5) setChecking(false);
+      else timer = window.setTimeout(check, 3000);
+    }
+    timer = window.setTimeout(check, 2000);
+    return () => { active = false; window.clearTimeout(timer); };
+  }, [checking, detail, order.id, reload]);
 
   return (
     <ShopDialog title={`Detalle del pedido ${order.numero || `#${order.id}`}`} onDismiss={onDismiss}>
@@ -57,11 +87,18 @@ function OrderDetails({ order, onDismiss }) {
         <div className="order-detail-info">
           <p><strong>Pedido:</strong> {orderStatus(detail.estadoPedido || detail.estado)}</p>
           <p><strong>Pago:</strong> {orderStatus(detail.estadoPago || 'Información no disponible')}</p>
-          <p><strong>Método de pago:</strong> {detail.metodoPago || 'A coordinar'}</p>
+          <p><strong>Método de pago:</strong> {detail.metodoPago || (detail.estadoPago === 'NO_SOLICITADO' ? 'A coordinar' : 'Mercado Pago')}</p>
           <p><strong>Entrega:</strong> {detail.entrega?.direccion || detail.direccionEnvio || 'Información no disponible'} {detail.entrega?.ciudad || ''}</p>
           {typeof detail.zonaEnvio === 'string' && detail.zonaEnvio && <p><strong>Zona:</strong> {detail.zonaEnvio}</p>}
         </div>
 
+        {checking && ['POR_PAGAR', 'EN_PROCESO'].includes(detail.estadoPago)
+          ? <p role="status">Consultando el pago. Si ya pagaste, no repitas la operación.</p>
+          : <OrderPayment order={detail} refresh={() => {
+          setDetail(null);
+          setAttempt(value => value + 1);
+          reload();
+        }} />}
         <p className="order-detail-total">Total: <strong>{formatPrice(detail.total)}</strong></p>
         {detail.mensaje && <p className="order-info-label">{detail.mensaje}</p>}
       </>}
@@ -71,6 +108,7 @@ function OrderDetails({ order, onDismiss }) {
 
 export default function MyOrders() {
   const { user, isAuthenticated } = useCustomer();
+  const [returnId, setReturnId] = useState(() => Number(new URLSearchParams(window.location.search).get('pedido')));
   const [orders, setOrders] = useState([]);
   const [selectedOrder, setSelectedOrder] = useState(null);
   const [loading, setLoading] = useState(featureFlags.customerOrders);
@@ -86,6 +124,8 @@ export default function MyOrders() {
     return () => { active = false; };
   }, [isAuthenticated, user?.id, attempt]);
 
+  // Volver del checkout solo abre el pedido. El estado siempre viene de la API.
+  const opened = selectedOrder || orders.find(row => row.id === returnId);
   const getStatusClass = (status) => {
     if (!status) return '';
     const s = status.toLowerCase();
@@ -197,7 +237,9 @@ export default function MyOrders() {
             </div>
           )}
 
-          {selectedOrder && <OrderDetails key={selectedOrder.id} order={selectedOrder} onDismiss={() => setSelectedOrder(null)} />}
+          {opened && <OrderDetails key={opened.id} order={opened}
+            reload={() => setAttempt(value => value + 1)}
+            onDismiss={() => { setSelectedOrder(null); setReturnId(0); }} />}
         </>
       )}
     </section>

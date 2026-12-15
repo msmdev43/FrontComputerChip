@@ -1,5 +1,5 @@
 // src/pages/Admin/AdminProducts.jsx
-import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import AdminSidebar from '../../components/Admin/AdminSidebar';
 import AdminHeader from '../../components/Admin/AdminHeader';
 import { productoService } from '../../services/productoService';
@@ -23,6 +23,7 @@ const INITIAL_FORM_DATA = {
   precioOferta: '',
   stock: true,
   garantia: '12 meses',
+  consumoWatts: '', potenciaWatts: '', soloOnline: false,
   envioGratis: true,
   codigoSerie: '',
   categoriaIds: [],
@@ -65,46 +66,34 @@ const AdminProducts = () => {
   const actionLock = useRef(false);
 
   // ===== LOAD DATA =====
-  const loadProducts = useCallback(async () => {
-    try {
-      setLoading(true);
-      setError(null);
-      const data = await productoService.getAllAdmin();
+  const loadProducts = useCallback(() => productoService.getAllAdmin()
+    .then(data => {
       if (!Array.isArray(data)) throw new Error('El servidor no devolvió el listado de productos.');
       setProducts(data);
-    } catch (err) {
+    })
+    .catch(err => {
       console.error('Error al cargar productos:', err);
       setError(err.response?.status === 403
         ? 'Cerrá sesión y volvé a ingresar al panel con tu cuenta de administrador.'
         : serverError(err));
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  const loadCategories = useCallback(async () => {
-    try {
-      const data = await categoriaService.getAll();
-      setCategories(data || []);
-    } catch (err) {
-      console.error('Error al cargar categorías:', err);
-    }
-  }, []);
-
-  const loadBrands = useCallback(async () => {
-    try {
-      const data = await marcaService.getAll();
-      setBrands(data || []);
-    } catch (err) {
-      console.error('Error al cargar marcas:', err);
-    }
-  }, []);
+    })
+    .finally(() => setLoading(false)), []);
 
   useEffect(() => {
     loadProducts();
-    loadCategories();
-    loadBrands();
-  }, [loadProducts, loadCategories, loadBrands]);
+    categoriaService.getAll()
+      .then(data => setCategories(data || []))
+      .catch(err => console.error('Error al cargar categorías:', err));
+    marcaService.getAll()
+      .then(data => setBrands(data || []))
+      .catch(err => console.error('Error al cargar marcas:', err));
+  }, [loadProducts]);
+
+  const reloadProducts = () => {
+    setLoading(true);
+    setError(null);
+    return loadProducts();
+  };
 
   // ===== FILTER PRODUCTS =====
   const filteredProducts = useMemo(() => {
@@ -148,7 +137,7 @@ const AdminProducts = () => {
       else await productoService.softDelete(confirmation.product.id);
       setNotice(confirmation.type === 'restore' ? 'Producto restaurado correctamente.' : 'Producto desactivado. Podés restaurarlo desde el filtro Inactivos.');
       setConfirmation(null);
-      await loadProducts();
+      await reloadProducts();
     } catch (err) { setActionError(serverError(err)); }
     finally { actionLock.current = false; setActionBusy(false); }
   };
@@ -163,6 +152,9 @@ const AdminProducts = () => {
         precio: parseFloat(formData.precio),
         precioOferta: formData.precioOferta ? parseFloat(formData.precioOferta) : null,
         stock: Boolean(formData.stock),
+        consumoWatts: formData.consumoWatts === '' ? null : Number(formData.consumoWatts),
+        potenciaWatts: formData.potenciaWatts === '' ? null : Number(formData.potenciaWatts),
+        soloOnline: formData.soloOnline,
         garantia: formData.garantia || '12 meses',
         envioGratis: formData.envioGratis ? 1 : 0,
         codigoSerie: formData.codigoSerie || null,
@@ -180,7 +172,7 @@ const AdminProducts = () => {
       }
       
       setNotice(editingProduct ? 'Cambios guardados correctamente.' : 'Producto creado correctamente.');
-      await loadProducts();
+      await reloadProducts();
       setShowModal(false);
       setEditingProduct(null);
     } catch (err) {
@@ -345,7 +337,7 @@ const AdminProducts = () => {
             {error && (
               <div className="error-message">
                 <p>⚠️ {error}</p>
-                <button className="btn-primary" onClick={loadProducts}>Reintentar</button>
+                <button className="btn-primary" onClick={reloadProducts}>Reintentar</button>
               </div>
             )}
 
@@ -583,6 +575,23 @@ const ProductModal = ({ product, onClose, onSave, categories, brands, specificat
                 placeholder="Código único del producto"
                 disabled={submitting}
               />
+            </div>
+          </div>
+
+          <div className="form-row cc-details-fields">
+            <div className="form-group">
+              <label htmlFor="cc-consumo">Consumo de la pieza (W)</label>
+              <input id="cc-consumo" type="number" inputMode="numeric" min="0" max="2147483647" step="1"
+                name="consumoWatts" value={formData.consumoWatts} onChange={handleChange}
+                placeholder="Ej. 120" disabled={submitting} />
+              <small>Usá 0 si no consume. Dejalo vacío si no tenés el dato.</small>
+            </div>
+            <div className="form-group">
+              <label htmlFor="cc-potencia">Potencia de la fuente (W)</label>
+              <input id="cc-potencia" type="number" inputMode="numeric" min="1" max="2147483647" step="1"
+                name="potenciaWatts" value={formData.potenciaWatts} onChange={handleChange}
+                placeholder="Ej. 650" disabled={submitting} />
+              <small>Solo para fuentes. Sin potencia no aparecen en el armador.</small>
             </div>
           </div>
 

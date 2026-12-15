@@ -1,8 +1,12 @@
+import OrderOperations from '../../components/Admin/OrderOperations';
+const unpaid = order => ['NO_SOLICITADO', 'POR_PAGAR', 'RECHAZADO'].includes(order.estadoPago);
+const canCancel = order => ['Pendiente', 'Confirmado'].includes(order.estado) && unpaid(order) && !order.solicitudCancelacion;
+const paid = order => order.estadoPago === 'APROBADO' && !order.solicitudCancelacion;
 import AdminActionDialog from '../../components/Admin/AdminActionDialog';
 import { serverError } from '../../utils/adminProductForm';
 import '../../styles/admin/ComputerChipAdmin.css';
 import '../../styles/admin/AdminCatalogOrders.css';
-import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import AdminSidebar from '../../components/Admin/AdminSidebar';
 import AdminHeader from '../../components/Admin/AdminHeader';
 import { orderCustomer, orderStatus } from '../../utils/orderUtils';
@@ -70,23 +74,20 @@ const AdminOrders = () => {
   const detailLock = useRef(false);
 
   // ===== LOAD ORDERS =====
-  const loadOrders = useCallback(async () => {
-    try {
-      setLoading(true);
-      setError(null);
-      const data = await pedidoService.getAll();
-      setOrders((data || []).map(order => ({ ...order, estado: orderStatus(order.estado) })));
-    } catch (err) {
-      console.error('Error al cargar pedidos:', err);
-      setError(err.response?.data?.Error || 'Error al cargar los pedidos');
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const fetchOrders = useCallback(() => pedidoService.getAll()
+    .then(data => setOrders(data.map(order => ({ ...order, estado: orderStatus(order.estado) }))))
+    .catch(err => setError(serverError(err)))
+    .finally(() => setLoading(false)), []);
+
+  const loadOrders = () => {
+    setLoading(true);
+    setError(null);
+    return fetchOrders();
+  };
 
   useEffect(() => {
-    loadOrders();
-  }, [loadOrders]);
+    fetchOrders();
+  }, [fetchOrders]);
 
   // ===== FILTER ORDERS =====
   const filteredOrders = useMemo(() => {
@@ -132,8 +133,8 @@ const AdminOrders = () => {
     actionLock.current = true; setUpdatingStatus(orderId); setActionError('');
     try {
       await pedidoService[action](orderId);
-      setOrders(current => current.map(order => (order.idpedidos || order.id) === orderId ? { ...order, estado: newStatus } : order));
-      setNotice(`Pedido #${orderId}: estado actualizado a ${newStatus.toLowerCase()}.`);
+      await loadOrders();
+      setNotice(newStatus === 'Confirmado' ? `Pedido #${orderId} confirmado. Abrí el detalle para preparar el correo al cliente.` : `Pedido #${orderId}: estado actualizado a ${newStatus.toLowerCase()}.`);
       setConfirmation(null);
     } catch (err) { setActionError(serverError(err)); }
     finally { actionLock.current = false; setUpdatingStatus(null); }
@@ -354,6 +355,8 @@ const AdminOrders = () => {
                             <span className={`order-status-badge ${getStatusColor(order.estado)}`}>
                               {getStatusLabel(order.estado)}
                             </span>
+                            <div>{orderStatus(order.estadoPago)}</div>
+                            {order.solicitudCancelacion && <strong>Revisar cancelación</strong>}
                           </td>
                           <td>
                             <div className="order-actions">
@@ -363,11 +366,11 @@ const AdminOrders = () => {
                                 onChange={(e) => updateOrderStatus(orderId, e.target.value)}
                                 disabled={updatingStatus !== null} aria-label={`Cambiar estado del pedido ${orderId}`}
                               >
-                                <option value="Pendiente" disabled>Pendiente</option>
-                                <option value="Confirmado">Confirmado</option>
-                                <option value="Enviado">Enviado</option>
-                                <option value="Entregado">Entregado</option>
-                                <option value="Cancelado">Cancelado</option>
+                                <option value={order.estado} disabled>{getStatusLabel(order.estado)}</option>
+                                {order.estado === 'Pendiente' && unpaid(order) && <option value="Confirmado">Confirmar disponibilidad</option>}
+                                {order.estado === 'Confirmado' && paid(order) && <option value="Enviado">Enviado</option>}
+                                {order.estado === 'Enviado' && paid(order) && <option value="Entregado">Entregado</option>}
+                                {canCancel(order) && <option value="Cancelado">Cancelado</option>}
                               </select>
                               <button 
                                 className="btn-action btn-action-view" 
@@ -376,8 +379,7 @@ const AdminOrders = () => {
                               >
                                 Ver detalle
                               </button>
-                              {order.estado?.toLowerCase() !== 'cancelado' && 
-                               order.estado?.toLowerCase() !== 'entregado' && (
+                              {canCancel(order) && (
                                 <button 
                                   className="btn-action btn-action-delete" 
                                   onClick={() => cancelOrder(orderId)}
@@ -414,6 +416,7 @@ const AdminOrders = () => {
       {showOrderDetail && selectedOrder && (
         <OrderDetailModal
           order={selectedOrder}
+          done={message => { setShowOrderDetail(false); setSelectedOrder(null); setNotice(message); loadOrders(); }}
           onClose={() => {
             setShowOrderDetail(false);
             setSelectedOrder(null);
@@ -430,7 +433,7 @@ const AdminOrders = () => {
 // ============================================
 // ORDER DETAIL MODAL
 // ============================================
-const OrderDetailModal = ({ 
+const OrderDetailModal = ({ done, 
   order, 
   onClose, 
   formatDate, 
@@ -493,10 +496,11 @@ const OrderDetailModal = ({
         )}
 
         <div className="order-summary">
-          <p><strong>Pago:</strong> {order.metodoPago || 'No informado'}</p>
+          <p><strong>Contacto:</strong> {order.compradorEmail} · {order.compradorTelefono}</p>
           <p><strong>Zona:</strong> {order.zonaEnvio || 'No informada'}</p>
           <p><strong>Dirección:</strong> {order.direccionEnvio || 'No informada'}</p>
         </div>
+        <OrderOperations order={order} done={done} />
         <div className="modal-actions">
           <button className="btn-secondary" onClick={onClose}>
             Cerrar

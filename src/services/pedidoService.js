@@ -9,8 +9,15 @@ export const pedidoService = {
      */
     getAll: async () => {
         try {
-            const response = await clienteAxios.get(ENDPOINTS.pedidos.base);
-            return response.data;
+            const rows = new Map();
+            const pageSize = 100;
+            for (let page = 1; ; page++) {
+                const { data } = await clienteAxios.get(ENDPOINTS.pedidos.base, { params: { page, pageSize } });
+                const count = rows.size;
+                for (const order of data) rows.set(order.id, order);
+                if (data.length < pageSize || count === rows.size) break;
+            }
+            return [...rows.values()];
         } catch (error) {
             console.error('Error al obtener pedidos:', error);
             throw error;

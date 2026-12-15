@@ -34,6 +34,11 @@
 .build-step__chevron { width: 18px; height: 18px; }
 .is-chosen .build-step__icon { color: var(--build-accent); border-color: currentColor; }
 .build-remove { background: transparent; border: 0; border-radius: 6px; width: 44px; height: 44px; flex: none; display: grid; place-items: center; }
+.build-power { display: grid; gap: 5px; font-size: .88rem; padding: 12px 0; border-bottom: 1px solid var(--border); }
+.build-power div { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.build-power svg, .build-power > strong { color: var(--build-accent); }
+.build-power div strong { margin-left: auto; font-variant-numeric: tabular-nums; }
+.build-power small { color: var(--text); line-height: 1.45; }
 .build-total { flex-wrap: wrap; justify-content: space-between; gap: 10px; padding-block: 14px 0; }
 .build-total div { display: grid; gap: 2px; }
 .build-total span, .build-brand { font-size: .8rem; color: var(--text); }
